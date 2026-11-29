@@ -18,6 +18,8 @@ import type {FormActionResponse} from "~/utils/interfaces/FormActionResponse";
 import {AcceptInviteFormSchema, putMember} from "~/utils/models/member.model";
 import {UpdateRsvpForm} from "~/routes/travel-itinerary/update-rsvp-form";
 import {Crown, Gem, Parchment, RoyalPage, eyebrow, emphasis, headline, outlineButton} from "~/components/royal";
+import {getAttendance} from "~/utils/attendance";
+import {AttendanceTileDetails} from "~/components/attendance-tile-details";
 // roster table in the Royal Decree look: white rows, small Blue Bay capitals
 // over a navy rule for the header, rows split by a thin mist line (no stripes)
 const royalTableTheme = createTheme({
@@ -149,24 +151,18 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
 
     }
 
-    const going = travelers.filter((t) => t.member?.going === 'yes')
-    const totalGoing = going.length
-    const totalNotGoing = travelers.filter((t) => t.member?.going === 'no' || t.invite.status === 'declined').length
-    const totalMaybe = travelers.filter((t) => t.member?.going === 'maybe').length
-    const totalPending = travelers.filter((t) => t.invite.status === 'pending').length
-    const totalAdults = going.reduce((sum, t) => sum + (t.member?.adults ?? 0), 0)
-    const totalChildren = going.reduce((sum, t) => sum + (t.member?.children ?? 0), 0)
-    const totalTravelers = totalAdults + totalChildren
+    // RSVP totals come from the shared helper, so the trip itinerary's Royal Headcount card shows the same numbers
+    const attendance = getAttendance(travelers)
 
-    // the four RSVP answers, in the design's tile colors: peach (kept on this page), lilac, watermelon, mist
+    // the four RSVP answers, in the design's tile colors: peach (kept on this page), lilac, watermelon, mist.
+    // showHeadcount: only Going and Maybe bring people, so only they list adults and children
     const segments = [
-        {label: 'Going', value: totalGoing, color: 'bg-peach'},
-        {label: 'Maybe', value: totalMaybe, color: 'bg-lilac'},
-        {label: 'Not going', value: totalNotGoing, color: 'bg-pink'},
-        {label: 'No response', value: totalPending, color: 'bg-mist'},
+        {label: 'Going', group: attendance.going, color: 'bg-peach', showHeadcount: true},
+        {label: 'Maybe', group: attendance.maybe, color: 'bg-lilac', showHeadcount: true},
+        {label: 'Not going', group: attendance.notGoing, color: 'bg-pink', showHeadcount: false},
+        {label: 'No response', group: attendance.noResponse, color: 'bg-mist', showHeadcount: false},
     ]
-    const totalAnswers = segments.reduce((sum, segment) => sum + segment.value, 0)
-    const goingNames = going.map((t) => t.profile?.name ?? t.invite.name).join(', ')
+    const totalAnswers = segments.reduce((sum, segment) => sum + segment.group.count, 0)
 
     return (
         <RoyalPage>
@@ -259,7 +255,7 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
                     <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-mist">
                         {totalAnswers > 0 && segments.map((segment) => (
                             <div key={segment.label} className={segment.color}
-                                 style={{width: `${(segment.value / totalAnswers) * 100}%`}}/>
+                                 style={{width: `${(segment.group.count / totalAnswers) * 100}%`}}/>
                         ))}
                     </div>
 
@@ -270,17 +266,12 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
                                 <dt className="text-[10px] font-bold uppercase tracking-[0.14em]">
                                     {segment.label}
                                 </dt>
-                                <dd className="mt-1 font-display text-3xl font-semibold leading-none">{segment.value}</dd>
+                                <dd className="mt-1 font-display text-3xl font-semibold leading-none">{segment.group.count}</dd>
+                                {/* headcount and names now sit inside each tile (was one "Headcount: …" line under the tiles) */}
+                                <AttendanceTileDetails group={segment.group} showHeadcount={segment.showHeadcount}/>
                             </div>
                         ))}
                     </dl>
-
-                    {/* headcount of everyone going (was the Total / Adult / Children cards) */}
-                    <p className="break-words text-xs text-bay">
-                        Headcount: <span className="font-bold text-navy">{totalTravelers}</span>
-                        {' '}({totalAdults} {totalAdults === 1 ? 'adult' : 'adults'}, {totalChildren} {totalChildren === 1 ? 'child' : 'children'})
-                        {goingNames && <> · {goingNames}</>}
-                    </p>
                 </div>
             </aside>
             </div>
