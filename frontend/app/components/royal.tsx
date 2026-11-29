@@ -126,20 +126,16 @@ export function Signature({className = ''}: { className?: string }) {
 // ── the framed parchment page ──
 
 /**
- * The cream "parchment" page every screen sits on: a double navy frame with
- * crowns in two corners and gems in the other two. `compact` trims the padding
- * for phones and side panels.
+ * The cream "parchment" page every screen sits on: a double navy frame.
+ * `compact` trims the padding for phones and side panels.
  */
 export function Parchment({children, compact = false, className = '', as: Tag = 'div'}: {
     children: ReactNode, compact?: boolean, className?: string, as?: 'div' | 'section' | 'article',
 }) {
     return (
         <Tag className={`rounded-3xl bg-parchment p-2.5 text-navy sm:p-4 ${className}`}>
+            {/* the crown and gem icons that sat in the four corners were removed, on every page */}
             <div className={`relative rounded-2xl border-2 border-navy outline outline-1 -outline-offset-[7px] outline-navy ${compact ? 'px-5 py-8 sm:px-8' : 'px-5 py-10 sm:px-10 sm:py-12 lg:px-14'}`}>
-                <Crown size={24} className="absolute left-2.5 top-2.5 sm:h-[30px] sm:w-[30px]"/>
-                <Gem color="lilac" size={22} className="absolute right-2.5 top-3 sm:h-6 sm:w-7"/>
-                <Gem color="sapphire" size={22} className="absolute bottom-3 left-2.5 sm:h-6 sm:w-7"/>
-                <Crown size={24} className="absolute bottom-2.5 right-2.5 sm:h-[30px] sm:w-[30px]"/>
                 {children}
             </div>
         </Tag>
