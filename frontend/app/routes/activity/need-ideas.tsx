@@ -11,7 +11,7 @@ import {Gem} from "~/components/royal";
  *
  * Loads in the browser after the page shows, so the form never waits for it.
  * When the destination has no guide (or Wikivoyage can't be reached), the box
- * doesn't appear at all.
+ * stays and says so, with a "Try again" button.
  *
  * Royal Decree look: a lilac-tinted panel on the parchment, a gold pill for the
  * chosen tab and parchment idea cards.
@@ -38,6 +38,8 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
     const [showAll, setShowAll] = useState(false)
     const [isOpen, setIsOpen] = useState(true)
     const [picked, setPicked] = useState<string | null>(null)
+    // bumped by "Try again" to run the lookup once more (a miss isn't cached, so it really asks again)
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         let isCurrent = true
@@ -52,13 +54,12 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
         return () => {
             isCurrent = false
         }
-    }, [near?.lat, near?.lng, destination])
+    }, [near?.lat, near?.lng, destination, attempt])
 
-    // nothing to suggest: no box at all (after loading, so the page doesn't jump around twice)
-    if (result === null) return null
-
-    const tabs = result === 'loading' ? [] : TABS.filter(({category}) => result.ideas.some((idea) => idea.category === category))
-    const ideas = result === 'loading' ? [] : result.ideas.filter((idea) => idea.category === tab)
+    // nothing found: the box used to disappear here, which looked like a glitch ("Finding ideas…" flashed,
+    // then the box was gone for good). Now it stays and says why, with a way to try again.
+    const tabs = result === 'loading' || result === null ? [] : TABS.filter(({category}) => result.ideas.some((idea) => idea.category === category))
+    const ideas = result === 'loading' || result === null ? [] : result.ideas.filter((idea) => idea.category === tab)
     const shown = showAll ? ideas : ideas.slice(0, FIRST_SHOWN)
 
     return (
@@ -84,6 +85,18 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                 <div id={`${id}-body`} className="mt-4">
                     {result === 'loading' ? (
                         <p className="text-sm italic text-bay" role="status">Finding ideas…</p>
+                    ) : result === null ? (
+                        // no guide for this destination, or Wikivoyage couldn't be reached
+                        <div role="status" className="space-y-2 text-sm text-bay">
+                            <p>
+                                No ideas found for {destination?.trim() ? <span className="font-bold">{destination.trim()}</span> : 'this trip'}.
+                                {' '}Ideas work best when the trip's destination is a real city, like "Santa Fe, NM" or "Kyoto, Japan".
+                            </p>
+                            <button type="button" onClick={() => setAttempt(attempt + 1)}
+                                    className="inline-flex min-h-11 items-center rounded-md px-1 font-bold text-royal-red underline decoration-[1.5px] underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                                Try again
+                            </button>
+                        </div>
                     ) : (
                         <>
                             {/* the four tabs; arrow keys move between them, as a tab list should */}

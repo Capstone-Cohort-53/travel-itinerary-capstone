@@ -6,6 +6,9 @@ import {getTrip, type Trip} from "~/utils/models/trip.model";
 import {type Activity, getActivitiesByTripId} from "~/utils/models/activity.model";
 import {googleMapsUrl} from "~/utils/google-maps";
 import {chip, emphasis, eyebrow, Gem, goldButton, headline, outlineButton, Parchment, RoyalPage} from "~/components/royal";
+import {getTripInviteKitchenSink} from "~/utils/models/trip-invite.model";
+import {adultsAndChildren, type Attendance, getAttendance} from "~/utils/attendance";
+import {AttendanceTileDetails} from "~/components/attendance-tile-details";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
@@ -18,7 +21,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
     // check the id before asking the API, so a mistyped URL gets a clear message
     const idResult = z.uuidv7().safeParse(params.tripId);
     if (!idResult.success) {
-        return {trip: null, activities: [], isOwner: false, message: "That is not a valid trip link.", activitiesMessage: null};
+        return {trip: null, activities: [], isOwner: false, attendance: null, message: "That is not a valid trip link.", activitiesMessage: null};
     }
     const tripId = idResult.data;
 
@@ -38,16 +41,22 @@ export async function loader({request, params}: Route.LoaderArgs) {
         const message = tripResult.status.status === 404
             ? "This trip could not be found, or you are not a member of it."
             : tripResult.status.message;
-        return {trip: null, activities: [], isOwner: false, message, activitiesMessage: null};
+        return {trip: null, activities: [], isOwner: false, attendance: null, message, activitiesMessage: null};
     }
 
     // the trip still shows when only the activities failed, and says why they are missing
     const activitiesMessage = activitiesResult.status.status === 200 ? null : activitiesResult.status.message;
 
+    // Royal Headcount (organizer only): the same RSVP totals as the Travelers & Invites page,
+    // from the same travelers list and the same getAttendance helper, so the two always match
+    const isOwner = tripResult.trip.ownerId === user.profile.id;
+    const attendance = isOwner ? getAttendance(await getTripInviteKitchenSink(tripId, user)) : null;
+
     return {
         trip: tripResult.trip,
         activities: activitiesResult.activities,
-        isOwner: tripResult.trip.ownerId === user.profile.id,
+        isOwner,
+        attendance,
         message: null,
         activitiesMessage,
     };
@@ -117,7 +126,7 @@ function TripTitle({title}: { title: string }) {
 const backLinkClass = "inline-flex min-h-11 items-center rounded-md text-sm font-bold text-bay hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
 
 export default function TripItinerary(props: Route.ComponentProps) {
-    const {trip, activities, isOwner, message, activitiesMessage} = props.loaderData;
+    const {trip, activities, isOwner, attendance, message, activitiesMessage} = props.loaderData;
 
     if (trip === null) {
         return (
@@ -177,9 +186,9 @@ export default function TripItinerary(props: Route.ComponentProps) {
                   Non-organizers have no attendance card, so the itinerary takes the full width.
                 */}
                 <div className={`mt-6 sm:mt-8 grid gap-6 lg:items-start ${isOwner ? "lg:grid-cols-[1fr_18rem]" : ""}`}>
-                    {isOwner && (
+                    {isOwner && attendance && (
                         <div className="order-1 lg:order-2">
-                            <AttendanceCard counts={null}/>
+                            <AttendanceCard attendance={attendance}/>
                         </div>
                     )}
 
@@ -211,24 +220,21 @@ export default function TripItinerary(props: Route.ComponentProps) {
     );
 }
 
-type AttendanceCounts = { going: number; maybe: number; notGoing: number; noResponse: number };
-
 /**
- * RSVP totals across all of the trip's activities.
- *
- * PLACEHOLDER: there are no activity RSVP endpoints yet, so the page passes
- * `counts={null}` and the card shows "#" in place of each number. Once the
- * ACTIVITY RSVP endpoints exist, load the totals in the loader and pass them in.
+ * The trip's RSVP totals (who's going, maybe, not going, or hasn't answered).
+ * Was a "#" placeholder; it now uses the same getAttendance numbers as the
+ * Attendance card on the Travelers & Invites page, so the two pages always match.
  */
-function AttendanceCard({counts}: { counts: AttendanceCounts | null }) {
-    const total = counts ? counts.going + counts.maybe + counts.notGoing + counts.noResponse : 0;
+function AttendanceCard({attendance}: { attendance: Attendance }) {
     // bar: the segment's color; box: the matching tile, with text dark or light enough to read on it
     const segments = [
-        {label: "Going", value: counts?.going, bar: "bg-bay", box: "bg-bay text-white"},
-        {label: "Maybe", value: counts?.maybe, bar: "bg-lilac", box: "bg-lilac text-navy"},
-        {label: "Not going", value: counts?.notGoing, bar: "bg-pink", box: "bg-pink text-navy"},
-        {label: "No response", value: counts?.noResponse, bar: "bg-mist", box: "bg-mist text-navy"},
+        {label: "Going", group: attendance.going, bar: "bg-bay", box: "bg-bay text-white", showHeadcount: true},
+        {label: "Maybe", group: attendance.maybe, bar: "bg-lilac", box: "bg-lilac text-navy", showHeadcount: true},
+        {label: "Not going", group: attendance.notGoing, bar: "bg-pink", box: "bg-pink text-navy", showHeadcount: false},
+        {label: "No response", group: attendance.noResponse, bar: "bg-mist", box: "bg-mist text-navy", showHeadcount: false},
     ];
+    const total = segments.reduce((sum, segment) => sum + segment.group.count, 0);
+    const going = attendance.going;
 
     return (
         <aside className="rounded-2xl border-[1.5px] border-navy bg-lilac/10 p-5">
@@ -239,36 +245,36 @@ function AttendanceCard({counts}: { counts: AttendanceCounts | null }) {
                         Organizer only
                     </span>
                 </div>
-                <p className="hidden text-sm text-bay lg:block">Across all activities · {counts ? total : "#"} invited</p>
+                {/* trip RSVPs, the same wording and count as the Travelers & Invites page */}
+                <p className="hidden text-sm text-bay lg:block">Trip RSVPs · {attendance.invited} invited</p>
 
                 {/* one bar split by how people answered; empty mist until there are RSVPs */}
                 <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-mist">
-                    {counts && total > 0 && segments.map((segment) => (
+                    {total > 0 && segments.map((segment) => (
                         <div
                             key={segment.label}
                             className={segment.bar}
-                            style={{width: `${((segment.value ?? 0) / total) * 100}%`}}
+                            style={{width: `${(segment.group.count / total) * 100}%`}}
                         />
                     ))}
                 </div>
 
-                {/* phones: one short line under the bar instead of the four boxes */}
-                <p className="text-xs text-bay lg:hidden">
-                    {segments.map((segment) => `${segment.value ?? "#"} ${segment.label.toLowerCase()}`).join(" · ")}
-                </p>
+                {/* phones: short lines under the bar instead of the four boxes, plus the headcount of everyone going */}
+                <div className="space-y-1 text-xs text-bay lg:hidden">
+                    <p>{segments.map((segment) => `${segment.group.count} ${segment.label.toLowerCase()}`).join(" · ")}</p>
+                    <p>Headcount going: <span className="font-bold text-navy">{going.adults + going.children}</span> ({adultsAndChildren(going)})</p>
+                </div>
 
                 <dl className="hidden grid-cols-2 gap-2.5 lg:grid">
                     {segments.map((segment) => (
-                        <div key={segment.label} className={`rounded-xl px-3.5 py-3 ${segment.box}`}>
+                        <div key={segment.label} className={`min-w-0 rounded-xl px-3.5 py-3 ${segment.box}`}>
                             <dt className="text-[10px] font-bold uppercase tracking-[0.14em]">{segment.label}</dt>
-                            <dd className="mt-1 font-display text-2xl font-extrabold">{segment.value ?? "#"}</dd>
+                            <dd className="mt-1 font-display text-2xl font-extrabold">{segment.group.count}</dd>
+                            {/* headcount and names inside the tile, like the Travelers & Invites page */}
+                            <AttendanceTileDetails group={segment.group} showHeadcount={segment.showHeadcount}/>
                         </div>
                     ))}
                 </dl>
-
-                {counts === null && (
-                    <p className="text-xs text-bay">Totals will show here once travelers can RSVP to activities.</p>
-                )}
             </div>
         </aside>
     );
