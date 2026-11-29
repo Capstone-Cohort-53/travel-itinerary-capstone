@@ -16,6 +16,11 @@ import {FieldError} from "~/components/FieldError";
 import {StatusMessage} from "~/components/StatusMessage";
 import {Crown, Gem, GemDivider, Parchment, RoyalPage, card, emphasis, eyebrow, goldButton, headline, input, label, outlineButton} from "~/components/royal";
 
+// the browser tab title; this page had none, so the tab showed the web address
+export function meta({}: Route.MetaArgs) {
+    return [{title: "My Profile | TripsQueen"}]
+}
+
 //STEP 4: the loader. Signed-in users only, and it hands the form the current values
 export async function loader({request}: Route.LoaderArgs) {
     const user = await requireSignedInUser(request);

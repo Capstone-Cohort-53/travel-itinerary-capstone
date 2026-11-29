@@ -45,6 +45,10 @@ const royalTableTheme = createTheme({
 });
 
 
+// the browser tab title; this page had none, so the tab showed the web address
+export function meta({}: Route.MetaArgs) {
+    return [{title: "Travelers & Invites | TripsQueen"}]
+}
 
 export async function loader ({request, params}: Route.LoaderArgs) {
 // console.log(params.id)
