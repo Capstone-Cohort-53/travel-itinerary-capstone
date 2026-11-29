@@ -148,7 +148,8 @@ export function Parchment({children, compact = false, className = '', as: Tag = 
  */
 export function RoyalPage({children, width = 'max-w-6xl'}: { children: ReactNode, width?: string }) {
     return (
-        <main className={`mx-auto w-full ${width} px-3 pb-14 pt-4 sm:px-8 sm:pt-6`}>
+        // phones: px-6 / pt-6 (was px-3 / pt-4) so more of the fleur-de-lis page background shows around the card
+        <main className={`mx-auto w-full ${width} px-6 pb-14 pt-6 sm:px-8`}>
             {children}
         </main>
     )

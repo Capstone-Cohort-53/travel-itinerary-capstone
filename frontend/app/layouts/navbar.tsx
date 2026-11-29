@@ -57,8 +57,17 @@ export default function Nav (props : Route.ComponentProps) {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const closeMenu = () => setIsMenuOpen(false)
 
-    // a full-height column, so the footer sits at the bottom of the window on short pages
-    return <div className="flex min-h-screen flex-col bg-navy">
+    // a full-height column, so the footer sits at the bottom of the window on short pages.
+    // isolate: lets the pattern layer below sit behind the page content but in front of this navy fallback
+    return <div className="isolate flex min-h-screen flex-col bg-navy">
+        {/* page background: the navy and gold fleur-de-lis pattern, staying put while the page scrolls.
+            A fixed layer instead of background-attachment: fixed, which iPhones ignore.
+            The image is one exact repeat of the pattern (154 x 453 px), cut so it's a mirror image of itself, then tiled.
+            Its width is a fraction of the screen (6 repeats across on phones, 8 on tablets, 12 on desktops),
+            so a whole number of repeats fits edge to edge and the left side shows the same design as the right.
+            The navbar and footer keep their own solid navy. */}
+        <div aria-hidden="true"
+             className="pointer-events-none fixed inset-0 -z-10 bg-navy bg-[url('/backgrounds/royal-pattern-tile.jpg')] bg-repeat bg-[position:0_0] bg-[length:calc(100%/6)_auto] sm:bg-[length:calc(100%/8)_auto] lg:bg-[length:calc(100%/12)_auto]"/>
         <header>
             {/* navy bar: wordmark on the left, links centered, Log out (or Google sign-in) on the right */}
             <nav className="bg-navy">
