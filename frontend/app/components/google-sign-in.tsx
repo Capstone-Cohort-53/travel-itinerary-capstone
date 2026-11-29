@@ -5,11 +5,12 @@ import type { action } from "~/routes/api/sign-in/sign-in"
 import type { FormActionResponse } from "~/utils/interfaces/FormActionResponse"
 import { StatusMessage } from "~/components/StatusMessage"
 
-/** The wording on the button: "Sign in with Google" or "Sign up with Google". */
-type GoogleButtonText = "signin_with" | "signup_with";
+/** The wording on the button: "Sign in with Google", "Sign up with Google", or just "Sign in" (for tight spaces). */
+type GoogleButtonText = "signin_with" | "signup_with" | "signin";
 
-/** redirectTo: where to land after signing in (a path on this site); defaults to /my-trips. */
-type GoogleSignInButtonProps = { clientId: string; text: GoogleButtonText; redirectTo?: string };
+/** redirectTo: where to land after signing in (a path on this site); defaults to /my-trips.
+ *  size: Google's button size; defaults to "large" (the navbar uses "medium" on phones). */
+type GoogleSignInButtonProps = { clientId: string; text: GoogleButtonText; redirectTo?: string; size?: "large" | "medium" };
 
 /** Shown when Google itself reports a failure, before our action is ever called. */
 const googleFailedResponse: FormActionResponse = {
@@ -33,7 +34,7 @@ const googleFailedResponse: FormActionResponse = {
  * signing in with Google are the same request.
  */
 export function GoogleSignInButton(props: GoogleSignInButtonProps) {
-    const { clientId, text, redirectTo } = props;
+    const { clientId, text, redirectTo, size = "large" } = props;
 
     // a fetcher posts to an action without leaving the page, and holds what it returned
     const fetcher = useFetcher<typeof action>();
@@ -66,7 +67,7 @@ export function GoogleSignInButton(props: GoogleSignInButtonProps) {
                 <GoogleLogin
                     text={text}
                     theme="outline"
-                    size="large"
+                    size={size}
                     onSuccess={handleSuccess}
                     onError={() => setGoogleFailed(true)}
                 />

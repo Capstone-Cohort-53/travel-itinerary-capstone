@@ -71,11 +71,14 @@ export function RotatingTrip({index}: { index: number }) {
             {/* screen readers: one steady phrase */}
             <span className="sr-only">{TRIP_TYPES[0]}</span>
 
-            {/* sighted visitors: every phrase stacked in one grid cell, sized to the longest; only the current one shows */}
-            <span aria-hidden="true" className="grid justify-items-center">
+            {/* sighted visitors: every phrase stacked in one grid cell, sized to the longest; only the current one shows.
+                @container lets the phrases size themselves to this cell's width (cqi units below) */}
+            <span aria-hidden="true" className="@container grid justify-items-center">
                 {TRIP_TYPES.map((trip, i) => (
+                    // one line only, shrinking on narrow phones so the longest phrase (about 9.6em) still fits.
+                    // Without this, the longest phrases wrapped to 2 lines and short ones left a gap under them
                     <em key={trip}
-                        className={`${emphasis} col-start-1 row-start-1 ${i === index ? 'animate-trip-in' : 'invisible'}`}>
+                        className={`${emphasis} col-start-1 row-start-1 whitespace-nowrap text-[min(1em,10.2cqi)] ${i === index ? 'animate-trip-in' : 'invisible'}`}>
                         {trip}
                     </em>
                 ))}

@@ -81,7 +81,9 @@ export default function Home(props: Route.ComponentProps) {
 
                         <p className={eyebrow}>{isLoggedIn ? "Welcome back, Your Majesty" : "By royal decree"}</p>
 
-                        <h1 className={`${headline} text-[34px] min-[400px]:text-[40px] sm:text-6xl lg:text-[77px]`}
+                        {/* w-full: the rotating phrase sizes itself to the headline's width, so the headline
+                            takes the whole column instead of shrinking to fit its text */}
+                        <h1 className={`${headline} w-full text-[34px] min-[400px]:text-[40px] sm:text-6xl lg:text-[77px]`}
                             {...(isLoggedIn ? {} : rotation.hoverHandlers)}>
                             {isLoggedIn ? (
                                 <>Thy kingdom <em className={emphasis}>awaits.</em></>

@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Form, Link, NavLink, Outlet} from "react-router"
 import {FooterCap} from "~/layouts/footer"
 import {getSession} from "~/utils/session.server"
@@ -32,11 +32,27 @@ function navLinkClasses() {
         }`
 }
 
+/** True on phone-width screens (below Tailwind's sm, 640px); updates if the window is resized.
+ *  Starts false so the server and first render match, then checks the real width. */
+function useIsPhoneWidth() {
+    const [isPhone, setIsPhone] = useState(false)
+    useEffect(() => {
+        const query = window.matchMedia('(max-width: 639px)')
+        setIsPhone(query.matches)
+        const onChange = () => setIsPhone(query.matches)
+        query.addEventListener('change', onChange)
+        return () => query.removeEventListener('change', onChange)
+    }, [])
+    return isPhone
+}
+
 // lilac-outlined pill, like the design's Log out button
 const logoutButtonClasses = `${outlineButtonOnNavy} !px-4 !py-2.5 !text-xs`
 
 export default function Nav (props : Route.ComponentProps) {
     const {googleClientId, isLoggedIn} = props.loaderData
+    // phones get a smaller "Sign in" Google button: the full-size one plus the wordmark were wider than the screen
+    const isPhone = useIsPhoneWidth()
     // whether the phone menu is open
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const closeMenu = () => setIsMenuOpen(false)
@@ -72,7 +88,11 @@ export default function Nav (props : Route.ComponentProps) {
                                 <button type="submit" className={logoutButtonClasses}>Log out</button>
                             </Form>
                         ) : (
-                            googleClientId && <GoogleSignInButton clientId={googleClientId} text={"signin_with"}/>
+                            googleClientId && (
+                                <GoogleSignInButton clientId={googleClientId}
+                                                    text={isPhone ? "signin" : "signin_with"}
+                                                    size={isPhone ? "medium" : "large"}/>
+                            )
                         )}
 
                         {/* phones: round menu button, lilac-outlined like Log out */}
