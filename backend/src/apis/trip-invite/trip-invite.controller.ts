@@ -1,7 +1,7 @@
 import type {Request, Response} from 'express'
 import * as crypto from 'crypto'
 import {Resend} from 'resend'
-import validator from 'validator'
+import {buildInviteEmail} from './trip-invite.email.ts'
 import {z} from 'zod/v4'
 import {v7} from 'uuid'
 
@@ -95,7 +95,7 @@ export async function postTripInviteController(
             // can't be used; PUBLIC_URL is the address people open in their browser.
             const publicUrl: string = (process.env.PUBLIC_URL ?? 'http://localhost:5173').replace(/\/+$/, '')
             const inviteLink: string = `${publicUrl}/accept-invitation/${tripInvite.token}`
-            await sendInviteEmail(email, inviteLink, trip, name, profile.name)
+            await sendInviteEmail(email, inviteLink, trip, name, profile.name, tripInvite.expiresAt)
                 .catch(mailError => {
                     console.error('Invite email failed to send:', mailError)
                 })
@@ -388,22 +388,32 @@ export async function putTripInviteController (request: Request, response: Respo
  * @param trip the trip the recipient is being invited to (its destination appears in the email)
  * @param name the invitee's name, shown in the greeting
  * @param organizerName the name of the trip owner sending the invite
+ * @param expiresAt when the invite stops working, shown in the email; null when it never expires
  * @returns a promise that resolves once Resend accepts the message
  */
-async function sendInviteEmail (to: string, inviteLink: string, trip: Trip, name: string, organizerName: string): Promise<void> {
+async function sendInviteEmail (to: string, inviteLink: string, trip: Trip, name: string, organizerName: string, expiresAt: Date | null): Promise<void> {
     const resend = new Resend(process.env.RESEND_API_KEY)
 
-    // names and destination are typed by users, so escape them before putting them in HTML
-    const message = `<h2>${validator.escape(name)}, You're Invited</h2>
-        <p>To respond to your invite from ${validator.escape(organizerName)} to ${validator.escape(trip.destination)}, click here:</p>
-        <p><a href="${inviteLink}">${inviteLink}</a></p>`
+    // the royal-summons email (TripsQueen branding, who/where/when and a countdown) lives in
+    // trip-invite.email.ts; it replaces the old bare-link email that looked like phishing
+    const { subject, html, text } = buildInviteEmail({
+        inviteeName: name,
+        organizerName,
+        tripTitle: trip.title,
+        destination: trip.destination,
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+        inviteLink,
+        expiresAt
+    })
 
     // Resend reports failures in `error` instead of throwing, so turn them into a rejection
     const { error } = await resend.emails.send({
         from: `TripsQueen <invites@${process.env.RESEND_DOMAIN as string}>`,
         to,
-        subject: 'Invitation to join your fab friends.',
-        html: message
+        subject,
+        html,
+        text
     })
     if (error) {
         throw new Error(`Resend rejected the invite email: ${error.name}: ${error.message}`)
