@@ -9,13 +9,15 @@ import validator from 'validator'
  * better in some apps and makes spam filters less suspicious.
  */
 
-// TripsQueen palette (the same values as frontend/app/app.css)
+// TripsQueen palette (the same values as frontend/app/app.css and STYLE_GUIDE.md)
+// CHANGED (restyle): ruby replaces watermelon pink, ivory replaces the old cream,
+// and soft parchment replaces mist. Lilac and pink are retired.
 const NAVY = '#031136'
-const BAY = '#434A90'
-const PARCHMENT = '#FFFAF7'
+const BAY = '#434A90' // Royal Indigo
+const IVORY = '#FCF8F3'
 const GOLD = '#D4AF37'
-const PINK = '#FD6B6C'
-const MIST = '#ECE6EA'
+const RUBY = '#9B111E'
+const PARCHMENT = '#F0E6D2' // Soft Parchment
 
 const SITE_NAME = 'TripsQueen'
 const SITE_URL = 'https://www.tripsqueen.com'
@@ -112,16 +114,16 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
 
           <!-- the parchment "decree" -->
           <tr>
-            <td style="background:${PARCHMENT};border:3px double ${NAVY};border-radius:18px;padding:36px 28px;">
+            <td style="background:${IVORY};border:3px double ${NAVY};border-radius:18px;padding:36px 28px;">
               <p style="margin:0;text-align:center;font-size:28px;line-height:1;">&#128081;</p>
               <p style="margin:12px 0 0;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:${BAY};">By royal decree</p>
               <h1 style="margin:12px 0 0;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.15;color:${NAVY};">
-                Hear ye, hear ye, <em style="color:${PINK};">${e(inviteeName)}</em>!
+                Hear ye, hear ye, <em style="color:${RUBY};">${e(inviteeName)}</em>!
               </h1>
               <p style="margin:18px 0 0;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.5;color:${NAVY};">
                 <strong>${e(organizerName)}</strong> requests the honor of your company on a royal getaway:
               </p>
-              <p style="margin:10px 0 0;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-style:italic;font-weight:bold;color:${PINK};">${e(tripTitle)}</p>
+              <p style="margin:10px 0 0;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-style:italic;font-weight:bold;color:${RUBY};">${e(tripTitle)}</p>
 
               <!-- trip details card -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:#ffffff;border:1.5px solid ${NAVY};border-radius:14px;">
@@ -135,7 +137,7 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
                   </td>
                 </tr>
                 <tr>
-                  <td style="background:${MIST};border-top:1.5px solid ${NAVY};border-radius:0 0 14px 14px;padding:12px 20px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-style:italic;font-weight:bold;color:${NAVY};">
+                  <td style="background:${PARCHMENT};border-top:1.5px solid ${NAVY};border-radius:0 0 14px 14px;padding:12px 20px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-style:italic;font-weight:bold;color:${NAVY};">
                     &#9203; ${whenLeft}
                   </td>
                 </tr>
@@ -154,7 +156,7 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
               </p>
 
               <!-- fallback link, for apps that hide the button -->
-              <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${MIST};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:${BAY};">
+              <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${PARCHMENT};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:${BAY};">
                 Button not working? Copy this link into your browser:<br>
                 <a href="${inviteLink}" style="color:${BAY};word-break:break-all;">${e(inviteLink)}</a>
               </p>
@@ -162,11 +164,12 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
           </tr>
 
           <!-- footer: who sent this and why, so it doesn't look like spam.
-               It sits on a navy strip (after a 20px spacer row) so the small text stays readable over the pattern -->
+               It sits on a navy strip (after a 20px spacer row) so the small text stays readable over the pattern.
+               CHANGED (restyle): ivory text (was a lilac gray) -->
           <tr><td style="height:20px;line-height:20px;font-size:0;">&nbsp;</td></tr>
           <tr>
-            <td bgcolor="${NAVY}" style="background-color:${NAVY};border-radius:12px;padding:14px 16px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#c9c3d6;">
-              Sent by <a href="${SITE_URL}" style="color:${GOLD};text-decoration:none;font-weight:bold;">${SITE_NAME}</a> · <a href="${SITE_URL}" style="color:#c9c3d6;">${SITE_LABEL}</a><br>
+            <td bgcolor="${NAVY}" style="background-color:${NAVY};border-radius:12px;padding:14px 16px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:${IVORY};">
+              Sent by <a href="${SITE_URL}" style="color:${GOLD};text-decoration:none;font-weight:bold;">${SITE_NAME}</a> · <a href="${SITE_URL}" style="color:${IVORY};">${SITE_LABEL}</a><br>
               You're receiving this because ${e(organizerName)} invited you to a trip on ${SITE_NAME}.<br>
               Not expecting it? You can safely ignore this email.
             </td>
