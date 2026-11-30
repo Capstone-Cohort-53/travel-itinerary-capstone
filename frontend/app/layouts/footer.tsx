@@ -17,7 +17,7 @@ export function FooterCap () {
                 </Link>
                 <div>
                     <p className="font-display text-sm italic leading-tight text-white sm:text-lg">Share your trips easily.</p>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-lilac">© {new Date().getFullYear()} TripsQueen</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">© {new Date().getFullYear()} TripsQueen</p>
                 </div>
             </div>
         </div>

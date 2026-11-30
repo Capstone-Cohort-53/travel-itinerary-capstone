@@ -132,10 +132,10 @@ const labelClass = label
 const inputClass = "block w-full min-w-0 rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-[#6b6f8f] focus:outline-none focus:ring-2 focus:ring-gold"
 // each part of the form is an "article" of the decree: a navy rule on top, a small eyebrow and an italic Playfair title
 const articleClass = "space-y-4 border-t-[1.5px] border-navy pt-5"
-const articleEyebrowClass = "text-[11px] font-bold uppercase tracking-[0.18em] text-royal-red"
+const articleEyebrowClass = "text-[11px] font-bold uppercase tracking-[0.18em] text-ruby"
 const articleTitleClass = "font-display text-2xl font-bold italic text-navy"
 const helperClass = "mt-1 text-xs text-bay"
-const errorClass = "mt-1 text-sm font-medium text-royal-red"
+const errorClass = "mt-1 text-sm font-medium text-ruby"
 
 /** "Article I" and the article's title. */
 function ArticleHeading({number, children}: { number: string, children: ReactNode }) {
@@ -164,7 +164,7 @@ function inputProps(field: AnyFieldApi) {
         onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => field.handleChange(event.target.value),
         'aria-invalid': error ? true : undefined,
         'aria-describedby': error ? `${field.name}-error` : undefined,
-        className: `${inputClass} ${error ? 'border-royal-red' : 'border-navy'}`,
+        className: `${inputClass} ${error ? 'border-ruby' : 'border-navy'}`,
     }
 }
 
@@ -175,7 +175,7 @@ function FieldError({field}: {field: AnyFieldApi}) {
 
 /** A plain input for the combined boxes, which aren't fields of their own. */
 function boxClass(hasError: boolean) {
-    return `${inputClass} ${hasError ? 'border-royal-red' : 'border-navy'}`
+    return `${inputClass} ${hasError ? 'border-ruby' : 'border-navy'}`
 }
 
 
@@ -262,7 +262,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                 </header>
 
                 <div className="my-8">
-                    <GemDivider color="pink"/>
+                    <GemDivider color="ruby"/>
                 </div>
 
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
@@ -312,7 +312,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                     const checked = field.state.value === option
                                                     return (
                                                         <label key={option}
-                                                               className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-navy px-5 py-2 text-[15px] capitalize text-navy transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-parchment ${checked ? 'bg-lilac font-bold' : 'bg-transparent font-medium hover:bg-navy/5'}`}>
+                                                               className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-navy px-5 py-2 text-[15px] capitalize text-navy transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-ivory ${checked ? 'bg-bay font-bold text-white!' : 'bg-transparent font-medium hover:bg-navy/5'}`}>
                                                             <input
                                                                 type="radio"
                                                                 name={field.name}
@@ -325,7 +325,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                             {/* the little radio dot from the design */}
                                                             <span aria-hidden="true"
                                                                   className="flex h-4 w-4 items-center justify-center rounded-full border-[1.5px] border-navy bg-white">
-                                                                {checked && <span className="h-2 w-2 rounded-full bg-navy"/>}
+                                                                {checked && <span className="h-2 w-2 rounded-full bg-white"/>}
                                                             </span>
                                                             {option}
                                                         </label>
@@ -405,9 +405,9 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                             <section className={articleClass}>
                                 <ArticleHeading number="II">Where the court shall gather</ArticleHeading>
                                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                                    {/* the big lilac location badge from the design */}
+                                    {/* the big location badge from the design (CHANGED: soft parchment, was lilac) */}
                                     <span aria-hidden="true"
-                                          className="hidden sm:flex h-[110px] w-[110px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-navy bg-lilac">
+                                          className="hidden sm:flex h-[110px] w-[110px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-navy bg-parchment">
                                         <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="#031136"
                                              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                             <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>
@@ -478,7 +478,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                             </div>
                                                         </div>
                                                         {error
-                                                            ? <p className="-mt-3 text-sm font-medium text-royal-red">{error}</p>
+                                                            ? <p className="-mt-3 text-sm font-medium text-ruby">{error}</p>
                                                             : <p className="-mt-3 text-xs text-bay">Add the address to show a map on the activity page.</p>}
                                                     </>
                                                 )
@@ -551,7 +551,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                             <p className={`mt-3 ${chip}`}>Your role: Organizer</p>
                         </div>
 
-                        <div className="rounded-2xl border-[1.5px] border-navy bg-[#f6eff7] p-5">
+                        <div className="rounded-2xl border-[1.5px] border-navy bg-parchment/50 p-5">
                             <h2 className={articleEyebrowClass}>As it shall appear</h2>
                             <form.Subscribe selector={(state) => state.values}>
                                 {(values) => (

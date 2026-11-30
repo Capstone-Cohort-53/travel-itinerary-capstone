@@ -130,12 +130,13 @@ function describeCost(cost: number): string {
 
 const tileClass = "rounded-[14px] border-[1.5px] border-navy bg-white"
 const tileLabelClass = "text-[10px] font-bold uppercase tracking-[0.18em] text-bay"
-const linkFocus = "rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
-// the navy side panels: a navy card with a thin lilac inner frame, like the design
+const linkFocus = "rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+// the navy side panels: a navy card with a thin gold inner frame (CHANGED: was lilac)
 const navyPanelClass = "rounded-[20px] bg-navy p-1.5 text-white"
-const navyPanelInnerClass = "rounded-2xl border border-lilac p-5"
+const navyPanelInnerClass = "rounded-2xl border border-gold/70 p-5"
 // "Not going" carries diagonal stripes, so it doesn't depend on hue alone to tell it from "Maybe"
-const notGoingStripes = {backgroundImage: 'repeating-linear-gradient(135deg, rgba(3,17,54,0.35) 0 3px, transparent 3px 7px)'}
+// CHANGED (restyle): light stripes, so they show on the ruby "Not going" color
+const notGoingStripes = {backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.35) 0 3px, transparent 3px 7px)'}
 
 // Leaflet only works in a browser, so its code is fetched only after the page mounts there
 const ActivityMap = lazy(() => import("~/routes/activity/activity-map"))
@@ -145,7 +146,7 @@ function ClientOnlyMap(props: { lat: number, lng: number, label: string }) {
     const [isMounted, setIsMounted] = useState(false)
     useEffect(() => setIsMounted(true), [])
 
-    const placeholder = <div className="h-full w-full bg-mist" aria-hidden="true"/>
+    const placeholder = <div className="h-full w-full bg-parchment" aria-hidden="true"/>
     if (!isMounted) {
         return placeholder
     }
@@ -156,7 +157,7 @@ function ClientOnlyMap(props: { lat: number, lng: number, label: string }) {
     )
 }
 
-/** The activity's name as a Playfair headline, with its last word in italic watermelon pink. */
+/** The activity's name as a Playfair headline, with its last word in italic ruby. */
 function ActivityName({name}: { name: string }) {
     const split = name.trimEnd().lastIndexOf(' ')
     if (split <= 0) {
@@ -191,7 +192,7 @@ export default function ActivityDetails({loaderData}: Route.ComponentProps) {
 
                 <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
-                        <span className={activity.mandatory ? chip.replace('bg-lilac', 'bg-gold') : chip}>
+                        <span className={activity.mandatory ? `${chip} bg-gold! text-navy!` : chip}>
                             {typeLabel}
                         </span>
                         <h1 className={`${headline} mt-3 text-4xl break-words sm:text-[54px]`}>
@@ -224,7 +225,7 @@ export default function ActivityDetails({loaderData}: Route.ComponentProps) {
                             <div className={`${tileClass} flex flex-col overflow-hidden sm:flex-row`}>
                             <div className="flex flex-1 items-center gap-4 p-4">
                                 <span aria-hidden="true"
-                                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[1.5px] border-navy bg-lilac">
+                                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[1.5px] border-navy bg-parchment">
                                     <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#031136"
                                          strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                         <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>
@@ -262,7 +263,7 @@ export default function ActivityDetails({loaderData}: Route.ComponentProps) {
 
                         <section className={card}>
                             <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-navy">
-                                <Gem color="lilac" size={20}/>
+                                <Gem color="gold" size={20}/>
                                 Cost &amp; logistics
                             </h2>
                             <dl className="mt-4 grid gap-x-6 gap-y-3 text-[15px] text-navy sm:grid-cols-[10rem_1fr]">
@@ -322,10 +323,11 @@ function AttendancePanel({attendance}: { attendance: Attendance }) {
     const total = attendance.going + attendance.maybe + attendance.notGoing + attendance.notResponded
     // each tile carries its label; "Not going" is also striped so it doesn't rely on hue to differ from "Maybe"
     const tiles = [
-        {label: 'Going', count: attendance.going, className: 'bg-bay text-white', bar: 'bg-bay', style: undefined},
-        {label: 'Maybe', count: attendance.maybe, className: 'bg-lilac text-navy', bar: 'bg-lilac', style: undefined},
-        {label: 'Not going', count: attendance.notGoing, className: 'bg-pink text-navy', bar: 'bg-pink', style: notGoingStripes},
-        {label: 'Not responded', count: attendance.notResponded, className: 'bg-mist text-navy', bar: 'bg-mist', style: undefined},
+        // CHANGED (restyle): gold, indigo, ruby and soft parchment, the same as the other attendance panels
+        {label: 'Going', count: attendance.going, className: 'bg-gold text-navy', bar: 'bg-gold', style: undefined},
+        {label: 'Maybe', count: attendance.maybe, className: 'bg-bay text-white', bar: 'bg-bay', style: undefined},
+        {label: 'Not going', count: attendance.notGoing, className: 'bg-ruby text-white', bar: 'bg-ruby', style: notGoingStripes},
+        {label: 'Not responded', count: attendance.notResponded, className: 'bg-parchment text-navy', bar: 'bg-parchment', style: undefined},
     ]
 
     return (
@@ -334,13 +336,13 @@ function AttendancePanel({attendance}: { attendance: Attendance }) {
                 <div className="flex items-center gap-3">
                     <Crown size={30} outline="#ffffff"/>
                     <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-lilac">For the queen's eyes only</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">For the queen's eyes only</p>
                         <h2 id="attendance-heading" className="font-display text-2xl font-bold italic text-white">The Royal Headcount</h2>
                     </div>
                 </div>
 
                 {/* one bar split by answer */}
-                <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-white bg-mist" aria-hidden="true">
+                <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-white bg-parchment" aria-hidden="true">
                     {total > 0 && tiles.map((tile) => (
                         <div key={tile.label} className={tile.bar} style={{width: `${(tile.count / total) * 100}%`, ...tile.style}}/>
                     ))}
@@ -356,7 +358,7 @@ function AttendancePanel({attendance}: { attendance: Attendance }) {
                         </div>
                     ))}
                 </div>
-                <p className="text-xs leading-relaxed text-mist">
+                <p className="text-xs leading-relaxed text-white/85">
                     Counts are people: each answer includes its adults and children. Travelers never see this panel.
                 </p>
             </div>
@@ -387,19 +389,19 @@ function RsvpPanel({defaultValues, hasAnswered}: { defaultValues: RsvpForm, hasA
     }, [fetcher.state, fetcher.data, form])
 
     const saved = fetcher.data?.success === true
-    // the shared label style, in lilac so it stays readable on the navy panel
-    const navyLabel = "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-lilac"
+    // the shared label style, in gold so it stays readable on the navy panel (CHANGED: was lilac)
+    const navyLabel = "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-gold"
 
     return (
         <section aria-labelledby="rsvp-heading" className={navyPanelClass}>
             <div className={navyPanelInnerClass}>
                 <div className="flex flex-col items-center gap-1.5 text-center">
                     <Crown size={30} outline="#ffffff"/>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-lilac">Your presence is requested</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Your presence is requested</p>
                     <h2 id="rsvp-heading" className="font-display text-[26px] font-bold italic leading-tight text-white">
                         Will you attend, Your Majesty?
                     </h2>
-                    <p className="text-sm text-mist">Answer for your household, and say how many adults and children are coming.</p>
+                    <p className="text-sm text-white/85">Answer for your household, and say how many adults and children are coming.</p>
                 </div>
 
                 <form
@@ -420,7 +422,7 @@ function RsvpPanel({defaultValues, hasAnswered}: { defaultValues: RsvpForm, hasA
                                         const checked = field.state.value === option
                                         return (
                                             <label key={option}
-                                                   className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border-[1.5px] px-1 text-center text-[11px] font-bold uppercase tracking-[0.08em] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-navy ${checked ? 'border-lilac bg-lilac text-navy' : 'border-bay bg-navy text-white hover:bg-white/10'}`}>
+                                                   className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border-[1.5px] px-1 text-center text-[11px] font-bold uppercase tracking-[0.08em] transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-navy ${checked ? 'border-gold bg-gold text-navy' : 'border-bay bg-navy text-white hover:bg-white/10'}`}>
                                                 <input type="radio" name={field.name} value={option} checked={checked}
                                                        onBlur={field.handleBlur}
                                                        onChange={() => field.handleChange(option)}
@@ -431,7 +433,7 @@ function RsvpPanel({defaultValues, hasAnswered}: { defaultValues: RsvpForm, hasA
                                     })}
                                 </div>
                                 {field.state.meta.isTouched && field.state.meta.errors[0] && (
-                                    <p className="mt-1 text-sm text-pink">{field.state.meta.errors[0].message}</p>
+                                    <p className="mt-1 text-sm text-ruby-light">{field.state.meta.errors[0].message}</p>
                                 )}
                             </fieldset>
                         )}
@@ -449,7 +451,7 @@ function RsvpPanel({defaultValues, hasAnswered}: { defaultValues: RsvpForm, hasA
                                                onChange={(event) => field.handleChange(event.target.value)}
                                                className={`${input} min-h-11 text-center font-bold`}/>
                                         {field.state.meta.isTouched && field.state.meta.errors[0] && (
-                                            <p className="mt-1 text-xs text-pink">{field.state.meta.errors[0].message}</p>
+                                            <p className="mt-1 text-xs text-ruby-light">{field.state.meta.errors[0].message}</p>
                                         )}
                                     </div>
                                 )}
@@ -471,11 +473,11 @@ function RsvpPanel({defaultValues, hasAnswered}: { defaultValues: RsvpForm, hasA
                 {saved ? (
                     <div role="status" className="mt-4 rounded-[14px] bg-bay p-4 text-center">
                         <p className="font-display text-lg font-semibold">Your RSVP is sealed.</p>
-                        <p className="text-sm text-mist">Change a response anytime and seal it again.</p>
+                        <p className="text-sm text-white/85">Change a response anytime and seal it again.</p>
                     </div>
                 ) : (
                     // the shared message is styled for parchment: give it a cream background on this navy panel
-                    <div className="[&>div]:bg-parchment">
+                    <div className="[&>div]:bg-ivory">
                         <StatusMessage actionData={fetcher.data}/>
                     </div>
                 )}

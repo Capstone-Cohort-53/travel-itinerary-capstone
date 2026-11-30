@@ -4,13 +4,13 @@ import {TableCell, TableRow} from "flowbite-react";
 import type {TripTraveler} from "~/utils/models/trip-invite.model";
 import type {FormActionResponse} from "~/utils/interfaces/FormActionResponse";
 
-// invite status -> badge colors (Royal Decree): lilac accepted, peach pending
-// (the team's peach, kept on Travelers & Invites), royal red declined, mist expired
+// invite status -> badge colors. CHANGED (restyle): indigo accepted, gold pending, ruby declined,
+// soft parchment expired (was lilac, peach, royal red and mist). The status word is always shown too
 const statusBadgeClasses: Record<TripTraveler['invite']['status'], string> = {
-    accepted: 'bg-lilac text-navy',
-    pending: 'bg-peach text-navy',
-    declined: 'bg-royal-red text-white',
-    expired: 'bg-mist text-navy',
+    accepted: 'bg-bay text-white',
+    pending: 'bg-gold text-navy',
+    declined: 'bg-ruby text-white',
+    expired: 'bg-parchment text-navy',
 }
 
 export function InviteStatusBadge({status}: {status: TripTraveler['invite']['status']}) {
@@ -25,11 +25,13 @@ type EditValues = { name: string, email: string, cellNumber: string }
 
 const inputClass = 'block w-full min-w-0 rounded-xl border-[1.5px] border-navy bg-white px-3 py-2 text-sm text-navy placeholder:text-[#6b6f8f] focus:outline-none focus:ring-2 focus:ring-gold'
 // small roster pills: still 44px tall so they are easy to tap on phones
-const smallButton = 'inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-4 text-[11px] font-bold uppercase tracking-[0.12em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment disabled:cursor-not-allowed disabled:opacity-50'
+// CHANGED (restyle): px-3 and tighter letter spacing (were px-4, 0.12em) so Edit/Remove fit in the roster with the slightly larger Jost text
+const smallButton = 'inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] px-3 text-[11px] font-bold uppercase tracking-[0.08em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50'
 const smallOutline = `${smallButton} border-navy bg-white text-navy hover:bg-navy/5 focus-visible:ring-gold`
-const smallPeach = `${smallButton} border-navy bg-peach text-navy hover:brightness-105 focus-visible:ring-navy`
-const smallDanger = `${smallButton} border-royal-red bg-white text-royal-red hover:bg-royal-red/5 focus-visible:ring-royal-red`
-const smallDangerSolid = `${smallButton} border-royal-red bg-royal-red text-white hover:brightness-110 focus-visible:ring-royal-red`
+// CHANGED (restyle): gold (was peach)
+const smallPeach = `${smallButton} border-navy bg-gold text-navy hover:brightness-105 focus-visible:ring-navy`
+const smallDanger = `${smallButton} border-ruby bg-white text-ruby hover:bg-ruby/5 focus-visible:ring-ruby`
+const smallDangerSolid = `${smallButton} border-ruby bg-ruby text-white hover:brightness-110 focus-visible:ring-ruby`
 
 /**
  * What one roster row can do for the trip owner:
@@ -95,7 +97,7 @@ function ActionButtons({actions, name}: { actions: RosterActions, name: string }
     if (mode === 'confirm-remove') {
         return (
             <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-royal-red">Remove {name}?</span>
+                <span className="text-xs font-bold text-ruby">Remove {name}?</span>
                 <button type="button" onClick={actions.remove} disabled={isSending}
                         className={smallDangerSolid}>
                     {isSending ? 'Removing…' : 'Yes, remove'}
@@ -166,7 +168,7 @@ export function TravelerRow({traveler, isOwner}: { traveler: TripTraveler, isOwn
             {isOwner && (
                 <TableCell>
                     <ActionButtons actions={actions} name={name}/>
-                    {actions.error && <p role="alert" className="mt-1 text-xs font-medium text-royal-red">{actions.error}</p>}
+                    {actions.error && <p role="alert" className="mt-1 text-xs font-medium text-ruby">{actions.error}</p>}
                 </TableCell>
             )}
         </TableRow>
@@ -182,7 +184,7 @@ export function TravelerCard({traveler, isOwner}: { traveler: TripTraveler, isOw
     const adults = member?.adults ?? 0
     const children = member?.children ?? 0
     return (
-        <li className="border-b border-mist px-4 py-4 last:border-b-0">
+        <li className="border-b border-parchment px-4 py-4 last:border-b-0">
             {actions.mode === 'edit' ? (
                 // editing on a phone: the three fields stacked
                 <div className="flex flex-col gap-2">
@@ -210,7 +212,7 @@ export function TravelerCard({traveler, isOwner}: { traveler: TripTraveler, isOw
                     <ActionButtons actions={actions} name={name}/>
                 </div>
             )}
-            {actions.error && <p role="alert" className="mt-1 text-xs font-medium text-royal-red">{actions.error}</p>}
+            {actions.error && <p role="alert" className="mt-1 text-xs font-medium text-ruby">{actions.error}</p>}
         </li>
     )
 }

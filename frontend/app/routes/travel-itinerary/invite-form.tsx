@@ -8,13 +8,13 @@ import {Crown} from "~/components/royal";
 
 const defaultValues: TripInviteForm = {name: '', email: '', cellNumber: '', expiresAt: ''}
 
-// the design's "Summon thy girls" panel: navy, with lilac labels and white fields
-const labelOnNavy = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-lilac'
+// the design's "Summon thy girls" panel: navy, with gold labels and white fields (CHANGED: labels were lilac)
+const labelOnNavy = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-gold'
 const inputOnNavy = 'block w-full min-w-0 rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-[#6b6f8f] focus:outline-none focus:ring-2 focus:ring-gold'
-// errors on navy: watermelon pink reads well on the dark panel
-const errorOnNavy = 'mt-1 text-sm font-medium text-pink'
-// the team's peach send button (kept on Travelers & Invites), same shape as goldButton
-const peachButton = 'inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-peach px-7 text-[13px] font-bold uppercase tracking-[0.14em] text-navy shadow-[0_4px_0_#d9784a] transition hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_#d9784a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
+// errors on navy: a light ruby tint reads well on the dark panel (CHANGED: was watermelon pink)
+const errorOnNavy = 'mt-1 text-sm font-medium text-ruby-light'
+// the send button, same shape as goldButton. CHANGED (restyle): gold with the gold pressed edge (was peach)
+const peachButton = 'inline-flex min-h-[50px] w-full items-center justify-center rounded-full bg-gold px-7 text-[13px] font-bold uppercase tracking-[0.14em] text-navy shadow-[0_4px_0_var(--color-gold-dark)] transition hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
 
 /**
  * Invites one traveler to the trip. TanStack Form validates with the Zod
@@ -43,10 +43,10 @@ export function InviteForm() {
 
     return (
         <>
-        {/* navy panel with a thin lilac inner frame, as in the design */}
+        {/* navy panel with a thin gold inner frame, as in the design */}
         <div className="rounded-[20px] bg-navy p-1.5 text-white">
             <form
-                className="flex flex-col gap-4 rounded-2xl border border-lilac p-5 sm:p-6"
+                className="flex flex-col gap-4 rounded-2xl border border-gold/70 p-5 sm:p-6"
                 noValidate
                 onSubmit={(event) => {
                     event.preventDefault()
@@ -57,7 +57,7 @@ export function InviteForm() {
                 <div className="flex items-center gap-3">
                     <Crown size={30} outline="#ffffff"/>
                     <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-lilac">Invite a traveler</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Invite a traveler</p>
                         <h2 className="font-display text-2xl font-bold italic text-white">Summon Thy Travelers</h2>
                     </div>
                 </div>
@@ -71,7 +71,7 @@ export function InviteForm() {
                                 <div>
                                     <label htmlFor={field.name} className={labelOnNavy}>Name</label>
                                     <input id={field.name} name={field.name} type="text" placeholder="First Last"
-                                           className={`${inputOnNavy} ${error ? 'border-pink' : 'border-white'}`}
+                                           className={`${inputOnNavy} ${error ? 'border-ruby-light' : 'border-white'}`}
                                            value={field.state.value}
                                            onBlur={field.handleBlur}
                                            onChange={(event) => field.handleChange(event.target.value)}
@@ -90,7 +90,7 @@ export function InviteForm() {
                                 <div>
                                     <label htmlFor={field.name} className={labelOnNavy}>Email</label>
                                     <input id={field.name} name={field.name} type="email" placeholder="name@example.com"
-                                           className={`${inputOnNavy} ${error ? 'border-pink' : 'border-white'}`}
+                                           className={`${inputOnNavy} ${error ? 'border-ruby-light' : 'border-white'}`}
                                            value={field.state.value}
                                            onBlur={field.handleBlur}
                                            onChange={(event) => field.handleChange(event.target.value)}
@@ -109,7 +109,7 @@ export function InviteForm() {
                                 <div>
                                     <label htmlFor={field.name} className={labelOnNavy}>Cell Number</label>
                                     <input id={field.name} name={field.name} type="tel" placeholder="555-123-4567"
-                                           className={`${inputOnNavy} ${error ? 'border-pink' : 'border-white'}`}
+                                           className={`${inputOnNavy} ${error ? 'border-ruby-light' : 'border-white'}`}
                                            value={field.state.value}
                                            onBlur={field.handleBlur}
                                            onChange={(event) => field.handleChange(event.target.value)}
@@ -137,7 +137,7 @@ export function InviteForm() {
                                     <input id={field.name} name={field.name} type="date"
                                            min={tomorrowDateString()}
                                            suppressHydrationWarning /* "tomorrow" can differ between the server's clock and the browser's */
-                                           className={`${inputOnNavy} ${error ? 'border-pink' : 'border-white'}`}
+                                           className={`${inputOnNavy} ${error ? 'border-ruby-light' : 'border-white'}`}
                                            value={field.state.value}
                                            onBlur={field.handleBlur}
                                            onChange={(event) => field.handleChange(event.target.value)}
@@ -145,14 +145,14 @@ export function InviteForm() {
                                            aria-describedby={error ? `${field.name}-error` : undefined}/>
                                     {error && <p id={`${field.name}-error`} className={errorOnNavy}>{error}</p>}
                                     {/* says what the date means, so nobody expects it to end at midnight UTC */}
-                                    {!error && <p className="mt-1 text-xs text-lilac">Leave blank to never expire. The invite works through the end of the day you pick.</p>}
+                                    {!error && <p className="mt-1 text-xs text-white/85">Leave blank to never expire. The invite works through the end of the day you pick.</p>}
                                 </div>
                             )
                         }}
                     </form.Field>
                 </div>
 
-                {/* peach pill: full width on phones, normal width on tablet and up */}
+                {/* gold pill: full width on phones, normal width on tablet and up */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
                     <form.Subscribe selector={(state) => state.canSubmit}>
                         {(canSubmit) => (
@@ -161,7 +161,7 @@ export function InviteForm() {
                             </button>
                         )}
                     </form.Subscribe>
-                    <p className="text-sm text-[#e3e1f0]">Sent invitations appear as Pending.</p>
+                    <p className="text-sm text-white/85">Sent invitations appear as Pending.</p>
                 </div>
             </form>
         </div>

@@ -46,9 +46,9 @@ export default function ViewProfile(props: Route.ComponentProps) {
 
                 <div className="mt-8">
                     {profile === null
-                        ? <p role="alert" className="rounded-xl border-[1.5px] border-royal-red bg-royal-red/5 p-5 font-medium text-royal-red">{message ?? "Could not load this profile."}</p>
+                        ? <p role="alert" className="rounded-xl border-[1.5px] border-ruby bg-ruby/5 p-5 font-medium text-ruby">{message ?? "Could not load this profile."}</p>
                         : <div className={`${card} flex flex-col items-center gap-6 bg-white text-center sm:flex-row sm:text-left`}>
-                            <img src={profile.image} alt="" className="h-24 w-24 shrink-0 rounded-2xl border-[3px] border-gold bg-lilac object-cover"/>
+                            <img src={profile.image} alt="" className="h-24 w-24 shrink-0 rounded-2xl border-[3px] border-gold bg-parchment object-cover"/>
                             <div className="min-w-0 space-y-2">
                                 <h2 className="break-words font-display text-2xl font-bold text-navy sm:text-3xl">{profile.name}</h2>
                                 <p className="break-all text-navy">

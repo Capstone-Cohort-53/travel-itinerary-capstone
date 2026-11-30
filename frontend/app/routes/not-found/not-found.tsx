@@ -6,8 +6,8 @@ export function meta({}: Route.MetaArgs) {
     return [{ title: "404 - Page Not Found | TripsQueen" }];
 }
 
-// inline code on parchment: a soft mist chip
-const codeClasses = "rounded bg-mist px-1.5 py-0.5 font-mono text-[0.9em] text-navy";
+// inline code on ivory: a soft parchment chip
+const codeClasses = "rounded bg-parchment px-1.5 py-0.5 font-mono text-[0.9em] text-navy";
 
 export default function NotFound() {
     const { pathname } = useLocation();
@@ -17,7 +17,7 @@ export default function NotFound() {
             <Parchment>
                 <div className="flex flex-col items-center gap-6 text-center">
                     <div aria-hidden="true" className="flex items-end gap-3">
-                        <Gem color="lilac" size={24} />
+                        <Gem color="gold" size={24} />
                         <Crown size={40} />
                         <Gem color="sapphire" size={24} />
                     </div>
@@ -56,7 +56,7 @@ export default function NotFound() {
                             Open <code className={codeClasses}>app/routes.ts</code> and make sure the page is
                             registered in the array <strong>above</strong> the{" "}
                             <code className={codeClasses}>route("*", ...)</code> catch-all:
-                            <pre className="mt-2 overflow-x-auto rounded-xl bg-navy p-3 text-sm text-parchment">
+                            <pre className="mt-2 overflow-x-auto rounded-xl bg-navy p-3 text-sm text-ivory">
                                 <code>{`route("about", "routes/about/about.tsx"),`}</code>
                             </pre>
                         </li>
