@@ -68,7 +68,9 @@ export default function Nav (props : Route.ComponentProps) {
             The navbar and footer keep their own solid navy. */}
         <div aria-hidden="true"
              className="pointer-events-none fixed inset-0 -z-10 bg-navy bg-[url('/backgrounds/royal-pattern-tile.jpg')] bg-repeat bg-[position:0_0] bg-[length:calc(100%/6)_auto] sm:bg-[length:calc(100%/8)_auto] lg:bg-[length:calc(100%/12)_auto]"/>
-        <header>
+        {/* sticky top-0: the navbar stays pinned to the top of the screen while the page scrolls.
+            z-40 keeps it above the page's cards and photos, which scroll underneath it */}
+        <header className="sticky top-0 z-40">
             {/* navy bar: wordmark on the left, links centered, Log out (or Google sign-in) on the right */}
             <nav className="bg-navy">
                 <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-4 px-4 py-3 sm:px-8 md:grid-cols-[1fr_auto_1fr]">

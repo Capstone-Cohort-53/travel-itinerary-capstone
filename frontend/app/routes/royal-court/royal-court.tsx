@@ -234,7 +234,7 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                     </section>
 
                     {/* propose a new idea; wide screens: a sticky sidebar on the right */}
-                    <aside className="order-first space-y-6 lg:order-none lg:sticky lg:top-6">
+                    <aside className="order-first space-y-6 lg:order-none lg:sticky lg:top-24">
                         <ProposeForm destination={trip.destination}/>
                     </aside>
                 </div>
