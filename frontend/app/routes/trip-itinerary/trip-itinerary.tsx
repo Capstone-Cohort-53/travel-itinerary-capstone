@@ -188,6 +188,10 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         <Link to={`/trip-itinerary/${trip.id}/royal-court`} className={outlineButton}>
                             ♛ Royal Court vote
                         </Link>
+                        {/* ADDED: the "Getting ready" checklist: a private list plus one shared with everyone on the trip */}
+                        <Link to={`/trip-itinerary/${trip.id}/checklist`} className={outlineButton}>
+                            ✓ Getting ready
+                        </Link>
                         {/* downloads the trip and its scheduled activities as an .ics file for Google, Apple or Outlook,
                             and says what was included, or why it didn't work */}
                         <CalendarButton tripId={trip.id} className={outlineButton}/>

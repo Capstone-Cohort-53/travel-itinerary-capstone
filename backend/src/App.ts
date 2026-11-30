@@ -17,6 +17,8 @@ import {activityRsvpRoute} from "./apis/activity-rsvp/activity-rsvp.route.ts";
 import {proposalRoute} from "./apis/proposal/proposal.route.ts";
 
 import {memberRoute} from "./apis/members/member.route.ts";
+// ADDED: trip checklist ("Getting ready")
+import {checklistRoute} from "./apis/checklist/checklist.route.ts";
 
 
 export class App {
@@ -66,6 +68,8 @@ export class App {
         this.app.use(proposalRoute.basepath, proposalRoute.router)
 
         this.app.use(memberRoute.basepath, memberRoute.router)
+        // ADDED: trip checklist: each traveler's private list plus the trip's shared list
+        this.app.use(checklistRoute.basepath, checklistRoute.router)
 
     }
 

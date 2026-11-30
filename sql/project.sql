@@ -1,5 +1,6 @@
 set role admins;
 
+drop table if exists checklist_item; -- ADDED: trip checklist
 drop table if exists proposal_vote; -- ADDED: Royal Court voting
 drop table if exists proposal;      -- ADDED: Royal Court voting
 drop table if exists activity_rsvp;
@@ -142,6 +143,25 @@ create table if not exists proposal_vote (
                                              foreign key (profile_id) references profile(id) on delete cascade
 );
 create index on proposal_vote(profile_id);
+
+-- ADDED: trip checklist ("Getting ready"). To add it to an existing database WITHOUT wiping it,
+-- run sql/trip-checklist.sql instead of this file.
+-- shared = false: on the creator's private list. shared = true: on the trip's shared list.
+create table if not exists checklist_item (
+                                              id uuid not null default UUIDV7(),
+                                              trip_id uuid not null,
+                                              profile_id uuid not null, -- who added it
+                                              created_at timestamptz not null default now(),
+                                              done boolean not null default false,
+                                              done_by uuid, -- who checked it off (shown on the shared list)
+                                              name varchar(255) not null,
+                                              shared boolean not null default false,
+                                              primary key (id),
+                                              foreign key (trip_id) references trip(id) on delete cascade,
+                                              foreign key (profile_id) references profile(id) on delete cascade,
+                                              foreign key (done_by) references profile(id) on delete set null
+);
+create index on checklist_item(trip_id);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO itinerary_app;
 
