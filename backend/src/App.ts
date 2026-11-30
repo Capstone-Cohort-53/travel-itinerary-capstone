@@ -14,6 +14,7 @@ import {tripRoute} from "./apis/trip/trip.route.ts";
 import {tripInviteRoute, tripInviteTokenRoute} from "./apis/trip-invite/trip-invite.route.ts";
 import {activityRoute} from "./apis/activity/activity.route.ts";
 import {activityRsvpRoute} from "./apis/activity-rsvp/activity-rsvp.route.ts";
+import {proposalRoute} from "./apis/proposal/proposal.route.ts";
 
 import {memberRoute} from "./apis/members/member.route.ts";
 
@@ -61,6 +62,8 @@ export class App {
         this.app.use(tripInviteRoute.basepath, tripInviteRoute.router)
         this.app.use(activityRoute.basepath, activityRoute.router)
         this.app.use(activityRsvpRoute.basepath, activityRsvpRoute.router)
+        // Royal Court voting: propose activity ideas, vote, and crown a winner
+        this.app.use(proposalRoute.basepath, proposalRoute.router)
 
         this.app.use(memberRoute.basepath, memberRoute.router)
 

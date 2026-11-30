@@ -1,0 +1,113 @@
+import {tripCenter} from "~/utils/place-search";
+
+/**
+ * Weather for a trip's dates, from Open-Meteo (free, no API key, works from the browser).
+ *
+ * - Trip starts within the next 16 days: the real forecast (Open-Meteo forecasts 16 days ahead).
+ * - Trip is further out: what the weather was on the same dates LAST year, as a guide
+ *   (Open-Meteo's historical archive), clearly labeled so nobody mistakes it for a forecast.
+ * - Trip is over: nothing.
+ *
+ * The destination is placed on the map with the same place search the activity form uses.
+ */
+
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
+const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive'
+const FORECAST_DAYS = 16
+// a long trip would make a very wide row; show its first week
+const MAX_DAYS_SHOWN = 7
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+
+export type WeatherDay = {
+    date: string,          // "2027-03-12"
+    high: number,          // °F
+    low: number,           // °F
+    emoji: string,
+    summary: string,       // "Partly cloudy"
+}
+
+export type TripWeather = {
+    kind: 'forecast' | 'last-year',
+    days: WeatherDay[],
+}
+
+/** "2027-03-12" for a date, in UTC (trip dates are stored as midnight UTC). */
+function isoDate(date: Date): string {
+    return date.toISOString().slice(0, 10)
+}
+
+function addDays(date: Date, days: number): Date {
+    return new Date(date.getTime() + days * ONE_DAY_MS)
+}
+
+function sameDayLastYear(date: Date): Date {
+    const copy = new Date(date)
+    copy.setUTCFullYear(copy.getUTCFullYear() - 1)
+    return copy
+}
+
+// WMO weather codes, as Open-Meteo reports them, grouped into a few plain words
+function describe(code: number): { emoji: string, summary: string } {
+    if (code === 0) return {emoji: '☀️', summary: 'Sunny'}
+    if (code <= 2) return {emoji: '🌤️', summary: 'Partly cloudy'}
+    if (code === 3) return {emoji: '☁️', summary: 'Cloudy'}
+    if (code === 45 || code === 48) return {emoji: '🌫️', summary: 'Fog'}
+    if (code >= 51 && code <= 57) return {emoji: '🌦️', summary: 'Drizzle'}
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return {emoji: '🌧️', summary: 'Rain'}
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return {emoji: '❄️', summary: 'Snow'}
+    if (code >= 95) return {emoji: '⛈️', summary: 'Storms'}
+    return {emoji: '🌡️', summary: 'Mixed'}
+}
+
+/**
+ * The weather for a trip, or null when there's nothing to show (the trip is over, the
+ * destination can't be placed on the map, or Open-Meteo can't be reached). Never throws.
+ */
+export async function findTripWeather(destination: string | null, startDate: Date, endDate: Date, today: Date = new Date()): Promise<TripWeather | null> {
+    try {
+        const todayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+        if (endDate < todayUtc) return null
+
+        const center = await tripCenter({near: null, destination})
+        if (!center) return null
+
+        // the days to show: from the first day still ahead (or today, mid-trip), at most a week
+        const firstDay = startDate > todayUtc ? startDate : todayUtc
+        const lastDay = new Date(Math.min(endDate.getTime(), addDays(firstDay, MAX_DAYS_SHOWN - 1).getTime()))
+        const lastForecastDay = addDays(todayUtc, FORECAST_DAYS - 1)
+        const kind: TripWeather['kind'] = lastDay <= lastForecastDay ? 'forecast' : 'last-year'
+
+        const query = new URLSearchParams({
+            latitude: String(center.lat),
+            longitude: String(center.lng),
+            daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+            temperature_unit: 'fahrenheit',
+            timezone: 'auto',
+            start_date: isoDate(kind === 'forecast' ? firstDay : sameDayLastYear(firstDay)),
+            end_date: isoDate(kind === 'forecast' ? lastDay : sameDayLastYear(lastDay)),
+        })
+        const response = await fetch(`${kind === 'forecast' ? FORECAST_URL : ARCHIVE_URL}?${query}`)
+        if (!response.ok) return null
+        const body = await response.json()
+
+        const daily = body?.daily
+        if (!daily || !Array.isArray(daily.time)) return null
+        const days: WeatherDay[] = daily.time.map((_: string, i: number) => {
+            const high = daily.temperature_2m_max?.[i]
+            const low = daily.temperature_2m_min?.[i]
+            const code = daily.weather_code?.[i]
+            if (typeof high !== 'number' || typeof low !== 'number' || typeof code !== 'number') return null
+            return {
+                // last year's numbers are shown on THIS year's dates
+                date: isoDate(addDays(firstDay, i)),
+                high: Math.round(high),
+                low: Math.round(low),
+                ...describe(code),
+            }
+        }).filter((day: WeatherDay | null): day is WeatherDay => day !== null)
+
+        return days.length > 0 ? {kind, days} : null
+    } catch {
+        return null
+    }
+}
