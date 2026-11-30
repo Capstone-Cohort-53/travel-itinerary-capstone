@@ -5,7 +5,9 @@ import {
     selectTripDetailById,
     selectTripsByProfileId,
     type Trip,
-    TripSchema, updateTrip
+    TripSchema, updateTrip,
+    // ADDED for reusing a past trip
+    copyTrip, TripCopyRequestSchema
 } from "./trip.model.ts";
 import type {Request, Response} from "express";
 import {isUniqueViolation} from "../../utils/database.utils.ts";
@@ -227,5 +229,52 @@ export async function putTripController(request: Request, response: Response) {
         console.error(error)
         sendServerError(request, response)
 
+    }
+}
+
+/**
+ * ADDED: reuse a past trip.
+ * Express controller that copies a trip and its activities into a new trip owned by the signed-in user.
+ * Anyone who owns or has joined the trip may copy it (they can already see all of it).
+ * @endpoint POST /apis/trip/:tripId/copy   body: { startDate: "YYYY-MM-DD" }
+ * @returns 201 with the new trip, or an ErrorResponse (400/401/404/500)
+ */
+export async function postCopyTripController(request: Request, response: Response) {
+    try {
+        //1. Verify the user is logged in
+        const profile = request.session?.profile
+        if (profile === undefined || profile === null) {
+            sendError(request, response, 401, 'Please login to reuse a trip.')
+            return
+        }
+
+        //2. validate the tripId from the URL and the new start date from the body
+        const paramsResult = TripSchema.pick({id: true}).safeParse({id: request.params.tripId})
+        if (paramsResult.success === false) {
+            sendZodError(request, response, paramsResult.error)
+            return
+        }
+        const bodyResult = TripCopyRequestSchema.safeParse(request.body)
+        if (bodyResult.success === false) {
+            sendZodError(request, response, bodyResult.error)
+            return
+        }
+
+        //3. the trip to copy, only if this profile owns it or belongs to it
+        const source = await selectTripDetailById(paramsResult.data.id, profile.id)
+        if (source === null) {
+            sendError(request, response, 404, 'Trip not found')
+            return
+        }
+
+        //4. copy it (trip, owner membership and activities, all or nothing)
+        const copiedTrip = await copyTrip(source, profile, bodyResult.data.startDate)
+        response
+            .status(201)
+            .location(`/apis/trip/${copiedTrip.id}`)
+            .json(copiedTrip)
+    } catch (error: any) {
+        console.error(error)
+        sendServerError(request, response)
     }
 }

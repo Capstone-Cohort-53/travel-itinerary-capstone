@@ -15,6 +15,8 @@ route('/travel-itinerary/:id/activity/new','routes/activity/activity.tsx'),
     route('/trip-itinerary/:tripId/royal-court', 'routes/royal-court/royal-court.tsx'),
     // "Add to my calendar": downloads the trip as an .ics file (no page, just the file)
     route('/trip-itinerary/:tripId/calendar.ics', 'routes/trip-itinerary/calendar.ts'),
+    // ADDED: reuse a past trip: copy it and its activities into a new trip with a new start date
+    route('/trip-itinerary/:tripId/reuse', 'routes/reuse-trip/reuse-trip.tsx'),
 
     route('/travel-itinerary/:id', 'routes/travel-itinerary/travel-itinerary.tsx'),
     route('/profile', 'routes/profile/profile.tsx'),
