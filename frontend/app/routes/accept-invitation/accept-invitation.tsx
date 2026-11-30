@@ -8,7 +8,7 @@ import {GoogleSignInButton} from "~/components/google-sign-in";
 import {AcceptInviteForm} from "~/routes/accept-invitation/accept-invite-form";
 // reuse the roster's colored status badge so both pages match
 import {InviteStatusBadge} from "~/routes/travel-itinerary/traveler-row";
-import {Crown, Gem, GemDivider, Parchment, RoyalPage, emphasis, headline} from "~/components/royal";
+import {Crown, Gem, GemDivider, Parchment, RoyalPage, emphasis, goldButton, headline} from "~/components/royal";
 
 
 // public page: the invitee usually has no account yet, so no requireSignedInUser.
@@ -139,9 +139,11 @@ export default function AcceptInvite(props: Route.ComponentProps) {
                             Sign in with Google to accept your invitation to {trip.title}. New here? Signing in with Google creates your account.
                         </p>
                         {googleClientId && (
-                            <div className="mt-2 flex justify-center">
-                                <GoogleSignInButton clientId={googleClientId} text="signup_with"
-                                                    redirectTo={`/accept-invitation/${token}`}/>
+                            <div className="mt-2 flex flex-col items-center">
+                                <GoogleSignInButton clientId={googleClientId} className={goldButton}
+                                                    redirectTo={`/accept-invitation/${token}`}>
+                                    Sign Up or Sign In
+                                </GoogleSignInButton>
                             </div>
                         )}
                     </div>
