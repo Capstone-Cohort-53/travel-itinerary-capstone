@@ -1,33 +1,40 @@
 import {useEffect, useState} from "react";
-import {findTripWeather, type TripWeather} from "~/utils/weather";
+import {findTripWeather, type WeatherResult} from "~/utils/weather";
+import {LoadError} from "~/components/load-error";
+import {DestinationNotFound} from "~/components/destination-not-found";
 import {eyebrow} from "~/components/royal";
 
 /**
  * "The Royal Forecast" card on the trip itinerary: the weather for the trip's first week.
- * Loads in the browser after the page shows, so the page never waits for it, and stays
- * hidden when there's nothing to show (trip over, unknown place, or the weather service is down).
+ * Loads in the browser after the page shows, so the page never waits for it.
+ * When there's no weather, it says why: the place couldn't be found, or the weather service
+ * is down (with Try again). It's only hidden for a trip that's already over.
  */
 export function TripWeatherCard({destination, startDate, endDate}: { destination: string | null, startDate: Date, endDate: Date }) {
-    const [weather, setWeather] = useState<TripWeather | null | 'loading'>('loading')
+    const [result, setResult] = useState<WeatherResult | 'loading'>('loading')
+    // bumped by Try again, to ask the weather service once more
+    const [attempt, setAttempt] = useState(0)
 
     useEffect(() => {
         let isCurrent = true
-        setWeather('loading')
-        void findTripWeather(destination, new Date(startDate), new Date(endDate)).then((result) => {
-            if (isCurrent) setWeather(result)
+        setResult('loading')
+        void findTripWeather(destination, new Date(startDate), new Date(endDate)).then((found) => {
+            if (isCurrent) setResult(found)
         })
         return () => {
             isCurrent = false
         }
-    }, [destination, new Date(startDate).getTime(), new Date(endDate).getTime()])
+    }, [destination, new Date(startDate).getTime(), new Date(endDate).getTime(), attempt])
 
-    if (weather === null) return null
+    // a finished trip has no weather to show: that's not an error, so the card just isn't there
+    if (result !== 'loading' && result.status === 'over') return null
+    const weather = result !== 'loading' && result.status === 'ok' ? result.weather : null
 
     return (
         <section aria-labelledby="royal-forecast" className="rounded-2xl border-[1.5px] border-navy bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="royal-forecast" className={eyebrow}>The Royal Forecast{destination ? ` · ${destination}` : ''}</h2>
-                {weather !== 'loading' && (
+                {weather && (
                     <p className="text-xs text-bay">
                         {weather.kind === 'forecast'
                             ? 'Forecast from Open-Meteo'
@@ -36,8 +43,15 @@ export function TripWeatherCard({destination, startDate, endDate}: { destination
                 )}
             </div>
 
-            {weather === 'loading' ? (
+            {result === 'loading' ? (
                 <p role="status" className="mt-3 text-sm italic text-bay">Consulting the royal astronomers…</p>
+            ) : result.status === 'not-found' ? (
+                <DestinationNotFound destination={destination} what="the weather"/>
+            ) : weather === null ? (
+                <div className="mt-3">
+                    <LoadError compact message="The weather service isn't answering right now, so there's no forecast to show."
+                               onRetry={() => setAttempt(attempt + 1)}/>
+                </div>
             ) : (
                 // one tile per day; scrolls sideways on phones instead of squeezing
                 <ul className="mt-3 flex gap-2.5 overflow-x-auto pb-1">

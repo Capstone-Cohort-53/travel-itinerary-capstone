@@ -11,6 +11,9 @@ import {adultsAndChildren, type Attendance, getAttendance} from "~/utils/attenda
 import {AttendanceTileDetails} from "~/components/attendance-tile-details";
 import {tripCountdown} from "~/utils/countdown";
 import {TripWeatherCard} from "~/components/trip-weather";
+import {QuickFactsCard} from "~/components/quick-facts";
+import {LoadError} from "~/components/load-error";
+import {CalendarButton} from "~/components/calendar-button";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
@@ -23,7 +26,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
     // check the id before asking the API, so a mistyped URL gets a clear message
     const idResult = z.uuidv7().safeParse(params.tripId);
     if (!idResult.success) {
-        return {trip: null, activities: [], isOwner: false, attendance: null, countdown: null, message: "That is not a valid trip link.", activitiesMessage: null};
+        return {trip: null, activities: [], isOwner: false, attendance: null, attendanceFailed: false, countdown: null, message: "That is not a valid trip link.", activitiesMessage: null};
     }
     const tripId = idResult.data;
 
@@ -43,7 +46,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
         const message = tripResult.status.status === 404
             ? "This trip could not be found, or you are not a member of it."
             : tripResult.status.message;
-        return {trip: null, activities: [], isOwner: false, attendance: null, countdown: null, message, activitiesMessage: null};
+        return {trip: null, activities: [], isOwner: false, attendance: null, attendanceFailed: false, countdown: null, message, activitiesMessage: null};
     }
 
     // the trip still shows when only the activities failed, and says why they are missing
@@ -52,13 +55,17 @@ export async function loader({request, params}: Route.LoaderArgs) {
     // Royal Headcount (organizer only): the same RSVP totals as the Travelers & Invites page,
     // from the same travelers list and the same getAttendance helper, so the two always match
     const isOwner = tripResult.trip.ownerId === user.profile.id;
-    const attendance = isOwner ? getAttendance(await getTripInviteKitchenSink(tripId, user)) : null;
+    // null travelers = the list couldn't be loaded: the card says so instead of showing zeros
+    const travelers = isOwner ? await getTripInviteKitchenSink(tripId, user) : null;
+    const attendance = travelers ? getAttendance(travelers) : null;
+    const attendanceFailed = isOwner && travelers === null;
 
     return {
         trip: tripResult.trip,
         activities: activitiesResult.activities,
         isOwner,
         attendance,
+        attendanceFailed,
         // "103 days to go", worked out here on the server so the page shows the same text in the browser
         countdown: tripCountdown(tripResult.trip.startDate, tripResult.trip.endDate),
         message: null,
@@ -130,7 +137,7 @@ function TripTitle({title}: { title: string }) {
 const backLinkClass = "inline-flex min-h-11 items-center rounded-md text-sm font-bold text-bay hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
 
 export default function TripItinerary(props: Route.ComponentProps) {
-    const {trip, activities, isOwner, attendance, countdown, message, activitiesMessage} = props.loaderData;
+    const {trip, activities, isOwner, attendance, attendanceFailed, countdown, message, activitiesMessage} = props.loaderData;
 
     if (trip === null) {
         return (
@@ -181,6 +188,9 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         <Link to={`/trip-itinerary/${trip.id}/royal-court`} className={outlineButton}>
                             ♛ Royal Court vote
                         </Link>
+                        {/* downloads the trip and its scheduled activities as an .ics file for Google, Apple or Outlook,
+                            and says what was included, or why it didn't work */}
+                        <CalendarButton tripId={trip.id} className={outlineButton}/>
                         {isOwner && (
                             <Link to={`/travel-itinerary/${trip.id}/activity/new`} className={goldButton}>
                                 + Add activity
@@ -194,6 +204,8 @@ export default function TripItinerary(props: Route.ComponentProps) {
                     <TripCard trip={trip}/>
                     {/* the weather for the trip's dates (forecast, or last year's on the same dates) */}
                     <TripWeatherCard destination={trip.destination} startDate={trip.startDate} endDate={trip.endDate}/>
+                    {/* currency and today's exchange rate, time difference, and public holidays during the trip */}
+                    <QuickFactsCard destination={trip.destination} startDate={trip.startDate} endDate={trip.endDate}/>
                 </div>
 
                 {/*
@@ -202,9 +214,17 @@ export default function TripItinerary(props: Route.ComponentProps) {
                   Non-organizers have no attendance card, so the itinerary takes the full width.
                 */}
                 <div className={`mt-6 sm:mt-8 grid gap-6 lg:items-start ${isOwner ? "lg:grid-cols-[1fr_18rem]" : ""}`}>
-                    {isOwner && attendance && (
+                    {isOwner && (attendance || attendanceFailed) && (
                         <div className="order-1 lg:order-2">
-                            <AttendanceCard attendance={attendance}/>
+                            {attendance ? (
+                                <AttendanceCard attendance={attendance}/>
+                            ) : (
+                                // the travelers list didn't load: say so, instead of a card full of zeros
+                                <aside className="space-y-3 rounded-2xl border-[1.5px] border-navy bg-lilac/10 p-5">
+                                    <h2 className="font-display text-2xl font-extrabold text-navy">Royal Headcount</h2>
+                                    <LoadError compact message="The headcount couldn't be loaded, so no numbers are shown."/>
+                                </aside>
+                            )}
                         </div>
                     )}
 
