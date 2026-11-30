@@ -1,7 +1,8 @@
 import {Link} from "react-router";
 import type {Route} from "./+types/my-trips";
 import {endSession, requireSignedInUser} from "~/utils/session.server";
-import {getMyTrips} from "~/utils/models/trip.model";
+// ADDED tripCountdown: the "In 102 days" countdown on each trip
+import {getMyTrips, tripCountdown} from "~/utils/models/trip.model";
 import {getProfileByProfileId} from "~/utils/models/profile.model";
 import {Gem, Parchment, chip, emphasis, eyebrow, goldButton, headline} from "~/components/royal";
 
@@ -41,6 +42,8 @@ export async function loader({request}: Route.LoaderArgs) {
         destination: trip.destination,
         dates: formatDates(trip.startDate, trip.endDate),
         ended: hasEnded(trip.endDate, now),
+        // ADDED: "In 102 days", "Tomorrow", "Starts today" or "Underway" (ended trips don't show it)
+        countdown: tripCountdown(trip.startDate, trip.endDate, now),
     })
 
     const planned = trips.filter((trip) => trip.ownerId === user.profile.id).map(toCard)
@@ -59,9 +62,13 @@ export async function loader({request}: Route.LoaderArgs) {
     // trips arrive soonest first, so the first one not over yet is next
     const upNextId = planned.find((trip) => !trip.ended)?.id ?? null
 
+    // ADDED: every trip that's over, planned or joined, most recent first, for "Reuse a past trip"
+    const past = trips.filter((trip) => hasEnded(trip.endDate, now)).reverse().map(toCard)
+
     return {
         planned,
         invited,
+        past,
         upNextId,
         message: status.status === 200 ? null : status.message,
     }
@@ -88,7 +95,7 @@ function HeadingRule() {
 
 
 export default function MyTrips({loaderData}: Route.ComponentProps) {
-    const {planned, invited, upNextId, message} = loaderData
+    const {planned, invited, past, upNextId, message} = loaderData
 
     return (
         // flex-1 fills the space down to the footer (min-h-full can't, since the parent has no fixed height)
@@ -145,6 +152,12 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                                     <span className="block text-[13px] text-bay">
                                                         {trip.destination} · {trip.dates}
                                                     </span>
+                                                    {/* ADDED: days left until the trip */}
+                                                    {!trip.ended && (
+                                                        <span className="mt-0.5 block text-[13px] font-bold text-navy">
+                                                            <span aria-hidden="true">⏳ </span>{trip.countdown}
+                                                        </span>
+                                                    )}
                                                 </span>
                                                 {trip.id === upNextId && (
                                                     <span className={`${chip} shrink-0 self-start whitespace-nowrap bg-pink! max-sm:hidden`}>Up next</span>
@@ -172,7 +185,15 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                         <li key={trip.id}>
                                             <Link to={`/trip-itinerary/${trip.id}`}
                                                   className={`${rowClasses} justify-between py-3 pl-4 pr-3`}>
-                                                <span className="min-w-0 break-words font-display text-xl font-semibold">{trip.title}</span>
+                                                <span className="min-w-0">
+                                                    <span className="block break-words font-display text-xl font-semibold">{trip.title}</span>
+                                                    {/* ADDED: days left until the trip */}
+                                                    {!trip.ended && (
+                                                        <span className="block text-[13px] font-bold text-navy">
+                                                            <span aria-hidden="true">⏳ </span>{trip.countdown}
+                                                        </span>
+                                                    )}
+                                                </span>
                                                 {trip.ownerName && (
                                                     <span className={`${chip} shrink-0 whitespace-nowrap ${pillColors[index % pillColors.length]}`}>
                                                         <span className="lg:hidden">By</span>
@@ -186,6 +207,39 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                             )}
                         </section>
                     </div>
+
+                    {/* ADDED: reuse a past trip. Each one opens the Reuse page, which copies it with its activities */}
+                    <section aria-labelledby="reuse-heading">
+                        <h2 id="reuse-heading" className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-bay">
+                            Reuse a past trip
+                        </h2>
+                        <p className="mb-3 text-[15px] text-bay">
+                            Loved a trip? Copy it, with all its activities, onto new dates.
+                        </p>
+
+                        {past.length === 0 ? (
+                            <p className="rounded-2xl border-[1.5px] border-dashed border-navy/40 bg-white p-4 text-bay">
+                                Your trips will appear here once they're over.
+                            </p>
+                        ) : (
+                            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                {past.map((trip) => (
+                                    <li key={trip.id}>
+                                        <Link to={`/trip-itinerary/${trip.id}/reuse`}
+                                              className={`${rowClasses} justify-between py-3 pl-4 pr-3`}>
+                                            <span className="min-w-0">
+                                                <span className="block break-words font-display text-xl font-semibold">{trip.title}</span>
+                                                <span className="block text-[13px] text-bay">{trip.destination} · {trip.dates}</span>
+                                            </span>
+                                            <span className={`${chip} shrink-0 whitespace-nowrap bg-peach!`}>
+                                                Reuse<span className="sr-only"> {trip.title}</span>
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
                 </div>
             </Parchment>
         </main>

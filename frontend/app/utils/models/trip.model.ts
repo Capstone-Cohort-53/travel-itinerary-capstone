@@ -1,7 +1,7 @@
 import {z} from 'zod'
 import {v7 as uuid} from "uuid";
 import type {Status} from "~/utils/interfaces/Status";
-import {failedRequestStatus, getRequest, putRequest, REQUEST_TIMEOUT_MS, REST_URL} from "~/utils/request.utils";
+import {failedRequestStatus, getRequest, postRequest, putRequest, REQUEST_TIMEOUT_MS, REST_URL} from "~/utils/request.utils";
 import type {SignedInUser} from "~/utils/session.server";
 
 // a whole trip, mirroring the backend's TripSchema (backend/src/apis/trip/trip.model.ts)
@@ -202,4 +202,57 @@ export async function putTrip(tripId: string, data: NewTrip, image: string, user
     return status.status === 200
         ? {...status, message: 'Trip updated!'}
         : {...status, message: status.message ?? 'Could not update the trip. Please try again.'}
+}
+
+
+// ── ADDED: reuse a past trip ──
+
+// the Reuse Trip form: only the new start date. The trip keeps its length,
+// so the end date (and every activity) moves with it.
+export const ReuseTripSchema = z.object({
+    startDate: z.iso.date('please pick a start date'),
+})
+export type ReuseTrip = z.infer<typeof ReuseTripSchema>
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * The copy's last day for a given start date: the same number of days as the original trip.
+ * Shown on the Reuse page before saving, so the user sees exactly what they'll get.
+ * @param trip the trip being reused
+ * @param startDate the new start date, "YYYY-MM-DD"
+ * @returns the new end date, "YYYY-MM-DD"
+ */
+export function reusedEndDate(trip: Pick<Trip, 'startDate' | 'endDate'>, startDate: string): string {
+    const length = trip.endDate.getTime() - trip.startDate.getTime()
+    return new Date(new Date(`${startDate}T00:00Z`).getTime() + length).toISOString().slice(0, 10)
+}
+
+/**
+ * POST /apis/trip/:tripId/copy: copies a trip and its activities into a new trip owned by the
+ * signed-in user, starting on `startDate`. Never throws: every failure comes back as a Status.
+ * @returns 200 with the new trip in `data`, otherwise the failure's status and message
+ */
+export async function copyTrip(tripId: string, data: ReuseTrip, user: SignedInUser): Promise<Status> {
+    const status = await postRequest(`/trip/${tripId}/copy`, {startDate: data.startDate}, user)
+    if (status.status !== 201) {
+        return {...status, message: status.message ?? 'Could not reuse this trip. Please try again.'}
+    }
+    const trip = TripSchema.safeParse(status.data)
+    return trip.success
+        ? {status: 200, data: trip.data, message: 'Trip copied!'}
+        : {status: 502, data: null, message: 'The trip was copied, but its details could not be read. Check My Trips.'}
+}
+
+/**
+ * "In 102 days", "Tomorrow", "Starts today", "Underway" or "Ended", counted in UTC days
+ * because trip dates are stored as midnight UTC. Used for the My Trips countdown.
+ */
+export function tripCountdown(startDate: Date, endDate: Date, now: Date = new Date()): string {
+    const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    const days = Math.round((startDate.getTime() - today) / DAY_MS)
+    if (days > 1) return `In ${days} days`
+    if (days === 1) return 'Tomorrow'
+    if (days === 0) return 'Starts today'
+    return today <= endDate.getTime() ? 'Underway' : 'Ended'
 }

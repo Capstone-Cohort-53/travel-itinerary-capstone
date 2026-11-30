@@ -6,7 +6,7 @@ import {isLoggedInController} from "../../utils/controllers/is-logged-in.control
 
 import {getProfilesByTripIdController} from "../profile/profile.controller.ts";
 
-import {getMyTripsController, getOneTripDetailsController, deleteTripController, putTripController} from "./trip.controller.ts";
+import {getMyTripsController, getOneTripDetailsController, deleteTripController, putTripController, postCopyTripController} from "./trip.controller.ts";
 
 
 const basepath = '/apis/trip' as const
@@ -20,6 +20,10 @@ router.route(`/`)
 
 router.route('/:tripId/member')
     .get(getProfilesByTripIdController)
+
+// ADDED: reuse a past trip. Copies the trip and its activities into a new trip with a new start date
+router.route('/:tripId/copy')
+    .post(isLoggedInController, postCopyTripController)
 
 router.route(`/:tripId`)
     .get(isLoggedInController, getOneTripDetailsController)
