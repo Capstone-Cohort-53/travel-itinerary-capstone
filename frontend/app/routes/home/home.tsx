@@ -46,7 +46,10 @@ const features = [
 ]
 
 // the italic "view my trips →" link beside the seal, underlined in pink like the design
-const scriptLinkClasses = 'inline-flex min-h-11 items-center border-b-2 border-pink font-display text-xl italic text-navy hover:border-gold focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:text-[22px]'
+// the "Join the court, free" heading as a link: underlined in pink, gold on hover, like "view my trips →"
+const joinLinkClasses = 'cursor-pointer border-b-2 border-pink font-display text-xl font-bold italic text-navy hover:border-gold focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:cursor-wait disabled:opacity-60'
+
+const scriptLinkClasses ='inline-flex min-h-11 items-center border-b-2 border-pink font-display text-xl italic text-navy hover:border-gold focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:text-[22px]'
 
 
 // a navy rule with a gem in the middle, under the headline
@@ -109,13 +112,14 @@ export default function Home(props: Route.ComponentProps) {
                                     <Link to="/my-trips" className={scriptLinkClasses}>view my trips →</Link>
                                 </>
                             ) : (
-                                // accounts are Google-only, so signing up and signing in are the same button
+                                // accounts are Google-only, so signing up and signing in are the same link
                                 googleClientId && (
                                     <div className="w-full max-w-sm rounded-2xl border-[1.5px] border-navy bg-white p-5">
-                                        <p className="mb-3 font-display text-xl font-bold italic">Join the court, free</p>
-                                        <GoogleSignInButton clientId={googleClientId} text="signup_with"/>
+                                        <GoogleSignInButton clientId={googleClientId} className={joinLinkClasses}>
+                                            Join the court, free
+                                        </GoogleSignInButton>
                                         <p className="mt-3 text-sm text-bay">
-                                            Already have an account? The same button signs you in.
+                                            Already have an account? The same link signs you in with Google.
                                         </p>
                                     </div>
                                 )
