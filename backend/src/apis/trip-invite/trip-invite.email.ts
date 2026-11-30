@@ -60,7 +60,11 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
     const e = (value: string): string => validator.escape(value)
     const dates = `${formatDate(startDate)} – ${formatDate(endDate)}`
     const whenLeft = countdown(startDate)
-    const expiresLine = expiresAt ? `This invitation expires on ${formatDate(expiresAt)}.` : ''
+    // the expiry is saved as the END of the picked day in the last time zone on Earth (UTC−12),
+    // so it's shown in that zone too; in UTC it would read as the next day
+    const expiresLine = expiresAt
+        ? `This invitation is good through ${expiresAt.toLocaleDateString('en-US', { timeZone: 'Etc/GMT+12', weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' })}.`
+        : ''
 
     // the subject is plain text: no escaping, but no line breaks either (they'd break the email header)
     const subject = `${organizerName} invites you to ${tripTitle} | ${SITE_NAME}`.replace(/[\r\n]+/g, ' ')

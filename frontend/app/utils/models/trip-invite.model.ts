@@ -29,10 +29,18 @@ export const TripTravelerSchema = z.object({
     profile: ProfileSchema.nullable(),
 })
 export type TripTraveler = z.infer<typeof TripTravelerSchema>
-export async function getTripInviteKitchenSink(tripId: string, signedInUser: SignedInUser): Promise<TripTraveler []>{
+/**
+ * Every traveler on a trip (invite + member + profile).
+ * Returns null when the list couldn't be loaded, instead of an empty list: an empty list
+ * looked like "nobody was invited" and showed 0 invited / 0 going, which was misleading.
+ */
+export async function getTripInviteKitchenSink(tripId: string, signedInUser: SignedInUser): Promise<TripTraveler[] | null>{
     const status = await getRequest(`/trip/${tripId}/invite/kitchen-sink`, signedInUser)
+    if (status.status !== 200) {
+        return null
+    }
     const validationResult= TripTravelerSchema.array().safeParse(status.data)
-    return validationResult.success ? validationResult.data : []
+    return validationResult.success ? validationResult.data : null
 }
 
 
@@ -41,11 +49,54 @@ export async function getTripInviteKitchenSink(tripId: string, signedInUser: Sig
  * string means "not provided". Used by TanStack Form in the browser and again
  * by the route action on the server.
  */
+// ── invite expiry ──
+// An expiry DATE means "the invite works through the end of that day". It used to be saved as
+// midnight UTC, which is 5 PM the DAY BEFORE in New Mexico, so invites died early (and picking
+// today made one that was expired as soon as it was sent).
+
+const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000
+
+/** "2026-11-30": today's date on this device's own clock. */
+export function localDateString(date: Date = new Date()): string {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+/** Tomorrow on this device's own clock: the earliest expiry the invite form offers. */
+export function tomorrowDateString(): string {
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    return localDateString(tomorrow)
+}
+
+/**
+ * Today's date in the last time zone on Earth to reach midnight (UTC−12).
+ * Used for the server-side check, which can't know the organizer's time zone:
+ * an expiry date on or before this is "today or earlier" for everyone.
+ */
+function earliestTodayOnEarth(): string {
+    return new Date(Date.now() - TWELVE_HOURS_MS).toISOString().slice(0, 10)
+}
+
+/**
+ * The moment an invite with this expiry date stops working: the very end of that date in the
+ * last time zone on Earth (23:59:59 at UTC−12), so it lasts through the whole day wherever
+ * the invitee is. "2026-12-01" → "2026-12-01T23:59:59-12:00".
+ */
+export function inviteExpiryMoment(date: string): string {
+    return `${date}T23:59:59-12:00`
+}
+
+export const INVITE_EXPIRY_TOO_SOON = 'The invite has to last past today: pick tomorrow or later.'
+
 export const TripInviteFormSchema = z.object({
     name: z.string().trim().min(1, 'Please enter a name.').max(64, 'Name must be 64 characters or fewer.'),
     email: z.union([z.literal(''), z.email('Please enter a valid email.').max(255, 'Email is too long.')]),
     cellNumber: z.string().trim().max(20, 'Cell number must be 20 characters or fewer.'),
-    expiresAt: z.union([z.literal(''), z.iso.date('Please pick a valid date.')]),
+    // no same-day (or past) expiry; the form also checks against the organizer's own "today"
+    expiresAt: z.union([
+        z.literal(''),
+        z.iso.date('Please pick a valid date.').refine((date) => date > earliestTodayOnEarth(), INVITE_EXPIRY_TOO_SOON),
+    ]),
 }).refine(
     (data) => data.email !== '' || data.cellNumber !== '',
     {message: 'Please provide an email or a cell number.', path: ['email']},

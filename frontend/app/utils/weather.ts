@@ -1,4 +1,4 @@
-import {tripCenter} from "~/utils/place-search";
+import {locateDestination} from "~/utils/locate-destination";
 
 /**
  * Weather for a trip's dates, from Open-Meteo (free, no API key, works from the browser).
@@ -8,7 +8,7 @@ import {tripCenter} from "~/utils/place-search";
  *   (Open-Meteo's historical archive), clearly labeled so nobody mistakes it for a forecast.
  * - Trip is over: nothing.
  *
- * The destination is placed on the map with the same place search the activity form uses.
+ * The destination is placed on the map with locate-destination.ts (the same lookup as "Know before you go").
  */
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
@@ -30,6 +30,13 @@ export type TripWeather = {
     kind: 'forecast' | 'last-year',
     days: WeatherDay[],
 }
+
+/** The weather, or why there's none: the trip is over, the place can't be found, or a service is down. */
+export type WeatherResult =
+    | { status: 'ok', weather: TripWeather }
+    | { status: 'over' }
+    | { status: 'not-found' }
+    | { status: 'unavailable' }
 
 /** "2027-03-12" for a date, in UTC (trip dates are stored as midnight UTC). */
 function isoDate(date: Date): string {
@@ -59,17 +66,15 @@ function describe(code: number): { emoji: string, summary: string } {
     return {emoji: '🌡️', summary: 'Mixed'}
 }
 
-/**
- * The weather for a trip, or null when there's nothing to show (the trip is over, the
- * destination can't be placed on the map, or Open-Meteo can't be reached). Never throws.
- */
-export async function findTripWeather(destination: string | null, startDate: Date, endDate: Date, today: Date = new Date()): Promise<TripWeather | null> {
+/** The weather for a trip, or why there's none to show. Never throws. */
+export async function findTripWeather(destination: string | null, startDate: Date, endDate: Date, today: Date = new Date()): Promise<WeatherResult> {
     try {
         const todayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
-        if (endDate < todayUtc) return null
+        if (endDate < todayUtc) return {status: 'over'}
 
-        const center = await tripCenter({near: null, destination})
-        if (!center) return null
+        const located = await locateDestination(destination)
+        if (located.status !== 'found') return located
+        const center = located.destination
 
         // the days to show: from the first day still ahead (or today, mid-trip), at most a week
         const firstDay = startDate > todayUtc ? startDate : todayUtc
@@ -86,12 +91,12 @@ export async function findTripWeather(destination: string | null, startDate: Dat
             start_date: isoDate(kind === 'forecast' ? firstDay : sameDayLastYear(firstDay)),
             end_date: isoDate(kind === 'forecast' ? lastDay : sameDayLastYear(lastDay)),
         })
-        const response = await fetch(`${kind === 'forecast' ? FORECAST_URL : ARCHIVE_URL}?${query}`)
-        if (!response.ok) return null
+        const response = await fetch(`${kind === 'forecast' ? FORECAST_URL : ARCHIVE_URL}?${query}`, {signal: AbortSignal.timeout(10_000)})
+        if (!response.ok) return {status: 'unavailable'}
         const body = await response.json()
 
         const daily = body?.daily
-        if (!daily || !Array.isArray(daily.time)) return null
+        if (!daily || !Array.isArray(daily.time)) return {status: 'unavailable'}
         const days: WeatherDay[] = daily.time.map((_: string, i: number) => {
             const high = daily.temperature_2m_max?.[i]
             const low = daily.temperature_2m_min?.[i]
@@ -106,8 +111,8 @@ export async function findTripWeather(destination: string | null, startDate: Dat
             }
         }).filter((day: WeatherDay | null): day is WeatherDay => day !== null)
 
-        return days.length > 0 ? {kind, days} : null
+        return days.length > 0 ? {status: 'ok', weather: {kind, days}} : {status: 'unavailable'}
     } catch {
-        return null
+        return {status: 'unavailable'}
     }
 }

@@ -12,7 +12,8 @@ import {
     postTripInvite,
     putTripInvite,
     TripInviteEditFormSchema,
-    TripInviteFormSchema
+    TripInviteFormSchema,
+    inviteExpiryMoment
 } from "~/utils/models/trip-invite.model";
 import type {FormActionResponse} from "~/utils/interfaces/FormActionResponse";
 import {AcceptInviteFormSchema, putMember} from "~/utils/models/member.model";
@@ -20,6 +21,7 @@ import {UpdateRsvpForm} from "~/routes/travel-itinerary/update-rsvp-form";
 import {Crown, Gem, Parchment, RoyalPage, eyebrow, emphasis, headline, outlineButton} from "~/components/royal";
 import {getAttendance} from "~/utils/attendance";
 import {AttendanceTileDetails} from "~/components/attendance-tile-details";
+import {LoadError} from "~/components/load-error";
 // roster table in the Royal Decree look: white rows, small Blue Bay capitals
 // over a navy rule for the header, rows split by a thin mist line (no stripes)
 const royalTableTheme = createTheme({
@@ -59,10 +61,13 @@ export async function loader ({request, params}: Route.LoaderArgs) {
 
     const trip = await getTripByTripId(params.id, signedInUser)
     if (trip === null) {
-        return {trip, travelers: [], myMember: null, isOwner: false}
+        return {trip, travelers: [], travelersFailed: false, myMember: null, isOwner: false}
     }
 
-    const travelers = await getTripInviteKitchenSink(trip.id,signedInUser )
+    // null means the list couldn't be loaded; the page says so instead of showing 0 travelers
+    const loadedTravelers = await getTripInviteKitchenSink(trip.id,signedInUser )
+    const travelers = loadedTravelers ?? []
+    const travelersFailed = loadedTravelers === null
 
 
     const myMember = travelers.find(
@@ -70,7 +75,7 @@ export async function loader ({request, params}: Route.LoaderArgs) {
     )?.member ?? null
     // only the trip owner sees the roster's Edit and Remove buttons
     const isOwner = trip.ownerId === signedInUser.profile.id
-        return {trip, travelers, myMember, isOwner}
+        return {trip, travelers, travelersFailed, myMember, isOwner}
 }
 
 
@@ -123,20 +128,31 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
         name,
         email: email || undefined,          // '' means not provided
         cellNumber: cellNumber || undefined,
-        expiresAt: expiresAt || null,
+        // a picked date means "through the end of that day", wherever the invitee is (see inviteExpiryMoment)
+        expiresAt: expiresAt ? inviteExpiryMoment(expiresAt) : null,
     }, signedInUser)
 
     if (status.status !== 201) {
         return {success: false, status}
     }
-    return {success: true, status: {...status, message: `Invitation sent to ${name}!`}}
+
+    // the API says whether the invite EMAIL went out (the invite itself is saved either way),
+    // so the organizer isn't told "sent" when nobody actually got anything
+    const emailSent = (status.data as { emailSent?: boolean | null } | null)?.emailSent
+    if (emailSent === false) {
+        return {success: true, warning: true, status: {...status, message: `${name} was added to the trip, but the invite email couldn't be sent. Remove them and invite again later, or let them know another way.`}}
+    }
+    if (emailSent === null) {
+        return {success: true, status: {...status, message: `${name} was added to the trip. No email address was given, so no email was sent: let them know another way.`}}
+    }
+    return {success: true, status: {...status, message: `Invitation emailed to ${name}!`}}
 
 }
 
 
 
 export default function TravelItinerary(props: Route.ComponentProps) {
-const {trip, travelers, myMember, isOwner} = props.loaderData
+const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
     if (trip === null) {
         return (
             <RoyalPage width="max-w-xl">
@@ -197,7 +213,14 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
                 </div>
 
                 {/* phones and small tablets: stacked rows */}
-                <ul className="md:hidden border-t-[1.5px] border-navy">
+                {/* the travelers list didn't load: say so, instead of "No travelers summoned yet" */}
+                {travelersFailed && (
+                    <div className="border-t-[1.5px] border-navy p-4">
+                        <LoadError message="We couldn't load this trip's travelers right now."/>
+                    </div>
+                )}
+
+                <ul className={`md:hidden border-t-[1.5px] border-navy ${travelersFailed ? 'hidden' : ''}`}>
                     {travelers.length === 0
                         ? <li className="px-4 py-4 text-sm text-bay">No travelers summoned yet</li>
                         : travelers.map((traveler) => <TravelerCard key={traveler.invite.id} traveler={traveler} isOwner={isOwner}/>)}
@@ -206,7 +229,7 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
                 {/* md and up: full table. The short columns (RSVP, Status, Adults, Children, actions) shrink to
                     their content with w-px, so the leftover room goes to Traveler and Contact; if it still
                     doesn't fit, it scrolls sideways inside this card instead of the page */}
-                <div className="hidden overflow-x-auto md:block">
+                <div className={`hidden overflow-x-auto ${travelersFailed ? '' : 'md:block'}`}>
                 <Table theme={royalTableTheme.table}>
                     <TableHead>
                         <TableRow>
@@ -249,6 +272,10 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
                             Organizer only
                         </span>
                     </div>
+                    {/* the travelers list didn't load: no numbers at all, rather than a misleading "0 invited" */}
+                    {travelersFailed ? (
+                        <LoadError compact message="Attendance couldn't be loaded, so no numbers are shown."/>
+                    ) : (<>
                     <p className="text-sm text-bay">Trip RSVPs · {travelers.length} invited</p>
 
                     {/* one bar split by how people answered; empty mist until someone is invited */}
@@ -272,6 +299,7 @@ const {trip, travelers, myMember, isOwner} = props.loaderData
                             </div>
                         ))}
                     </dl>
+                    </>)}
                 </div>
             </aside>
             </div>

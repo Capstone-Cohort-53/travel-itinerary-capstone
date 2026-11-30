@@ -88,30 +88,34 @@ export async function postTripInviteController(
             status: "pending",
             token: crypto.randomBytes(32).toString('hex')
         }
+        // Insert trip invite object into the database FIRST (moved up), so the email is only
+        // sent for an invite that exists: if saving fails, nobody gets a link that leads nowhere
+        const createdTripInvite = await insertTripInvite(tripInvite)
+
+        // whether the invite email went out: true, false (it failed), or null (no email
+        // address, only a cell number). Sent back so the page can tell the organizer.
+        let emailSent: boolean | null = null
         if (email) {
-            // a delivery failure is logged via .catch() and never fails the invite request
-            // points at the frontend's accept-invitation/:token page. The backend is only
+            // a delivery failure never fails the invite request (the invite is already saved),
+            // but it's logged and reported back instead of being silently swallowed.
+            // The link points at the frontend's accept-invitation/:token page. The backend is only
             // reached server-to-server (http://backend:4200), so the request's own host
             // can't be used; PUBLIC_URL is the address people open in their browser.
             const publicUrl: string = (process.env.PUBLIC_URL ?? 'http://localhost:5173').replace(/\/+$/, '')
             const inviteLink: string = `${publicUrl}/accept-invitation/${tripInvite.token}`
-            await sendInviteEmail(email, inviteLink, trip, name, profile.name, tripInvite.expiresAt)
+            emailSent = await sendInviteEmail(email, inviteLink, trip, name, profile.name, tripInvite.expiresAt)
+                .then(() => true)
                 .catch(mailError => {
                     console.error('Invite email failed to send:', mailError)
+                    return false
                 })
-
         }
 
-        // Insert trip invite object into the database
-        const createdTripInvite = await insertTripInvite(tripInvite)
-
-        // Send result to the end user
-
-
+        // Send result to the end user, plus whether the email went out
         response
             .status(201)
             .location(`/apis/trip-invite/${tripInvite.id}`)
-            .json(createdTripInvite)
+            .json({ ...createdTripInvite, emailSent })
 
 
     } catch (error: unknown) {

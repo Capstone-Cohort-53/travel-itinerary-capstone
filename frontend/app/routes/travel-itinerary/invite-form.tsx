@@ -1,7 +1,7 @@
 import {useEffect} from "react";
 import {useFetcher} from "react-router";
 import {useForm} from "@tanstack/react-form";
-import {TripInviteFormSchema, type TripInviteForm} from "~/utils/models/trip-invite.model";
+import {INVITE_EXPIRY_TOO_SOON, tomorrowDateString, TripInviteFormSchema, type TripInviteForm} from "~/utils/models/trip-invite.model";
 import type {FormActionResponse} from "~/utils/interfaces/FormActionResponse";
 import {StatusMessage} from "~/components/StatusMessage";
 import {Crown} from "~/components/royal";
@@ -58,7 +58,7 @@ export function InviteForm() {
                     <Crown size={30} outline="#ffffff"/>
                     <div>
                         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-lilac">Invite a traveler</p>
-                        <h2 className="font-display text-2xl font-bold italic text-white">Summon thy girls</h2>
+                        <h2 className="font-display text-2xl font-bold italic text-white">Summon Thy Travelers</h2>
                     </div>
                 </div>
 
@@ -121,13 +121,22 @@ export function InviteForm() {
                         }}
                     </form.Field>
 
-                    <form.Field name="expiresAt">
+                    {/* no same-day expiry: the calendar starts at tomorrow, and today or earlier is refused
+                        (checked against the organizer's own clock; the server checks again) */}
+                    <form.Field name="expiresAt"
+                                validators={{onChange: ({value}) => value !== '' && value < tomorrowDateString() ? INVITE_EXPIRY_TOO_SOON : undefined}}>
                         {(field) => {
-                            const error = field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined
+                            // the date check below returns a plain message; the Zod schema returns an issue object
+                            const firstError = field.state.meta.errors[0] as string | { message?: string } | undefined
+                            const error = field.state.meta.isTouched
+                                ? (typeof firstError === 'string' ? firstError : firstError?.message)
+                                : undefined
                             return (
                                 <div>
                                     <label htmlFor={field.name} className={labelOnNavy}>Invite Expires (optional)</label>
                                     <input id={field.name} name={field.name} type="date"
+                                           min={tomorrowDateString()}
+                                           suppressHydrationWarning /* "tomorrow" can differ between the server's clock and the browser's */
                                            className={`${inputOnNavy} ${error ? 'border-pink' : 'border-white'}`}
                                            value={field.state.value}
                                            onBlur={field.handleBlur}
@@ -135,6 +144,8 @@ export function InviteForm() {
                                            aria-invalid={error ? true : undefined}
                                            aria-describedby={error ? `${field.name}-error` : undefined}/>
                                     {error && <p id={`${field.name}-error`} className={errorOnNavy}>{error}</p>}
+                                    {/* says what the date means, so nobody expects it to end at midnight UTC */}
+                                    {!error && <p className="mt-1 text-xs text-lilac">Leave blank to never expire. The invite works through the end of the day you pick.</p>}
                                 </div>
                             )
                         }}

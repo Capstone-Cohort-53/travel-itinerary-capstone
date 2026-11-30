@@ -13,6 +13,8 @@ route('/travel-itinerary/:id/activity/new','routes/activity/activity.tsx'),
     route('/trip-itinerary/:tripId/edit', 'routes/edit-trip/edit-trip.tsx'),
     // Royal Court voting: propose ideas, vote, and crown winners into activities
     route('/trip-itinerary/:tripId/royal-court', 'routes/royal-court/royal-court.tsx'),
+    // "Add to my calendar": downloads the trip as an .ics file (no page, just the file)
+    route('/trip-itinerary/:tripId/calendar.ics', 'routes/trip-itinerary/calendar.ts'),
 
     route('/travel-itinerary/:id', 'routes/travel-itinerary/travel-itinerary.tsx'),
     route('/profile', 'routes/profile/profile.tsx'),
