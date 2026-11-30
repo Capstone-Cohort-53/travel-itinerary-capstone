@@ -4,7 +4,7 @@ import {FooterCap} from "~/layouts/footer"
 import {getSession} from "~/utils/session.server"
 import type {Route} from "./+types/navbar"
 import {GoogleSignInButton} from "~/components/google-sign-in";
-import {goldButton, outlineButtonOnNavy, Wordmark} from "~/components/royal";
+import {outlineButtonOnNavy, Wordmark} from "~/components/royal";
 
 export async function loader({ request }: Route.LoaderArgs) {
     const cookie = request.headers.get("Cookie") ?? "";
@@ -32,11 +32,11 @@ function navLinkClasses() {
         }`
 }
 
-// lilac-outlined pill, like the design's Log out button
+// gold-outlined pill, like the design's Log out button
 const logoutButtonClasses = `${outlineButtonOnNavy} !px-4 !py-2.5 !text-xs`
 
-// gold pill, the same size as Log out; tighter letter spacing on phones so it fits beside the wordmark
-const signInButtonClasses = `${goldButton} !px-4 !py-2.5 !text-xs whitespace-nowrap !tracking-[0.08em] sm:!tracking-[0.14em] focus-visible:!ring-offset-navy`
+// the same gold-outlined pill as Log out; tighter letter spacing on phones so it fits beside the wordmark
+const signInButtonClasses = `${logoutButtonClasses} whitespace-nowrap !tracking-[0.08em] sm:!tracking-[0.14em]`
 
 export default function Nav (props : Route.ComponentProps) {
     const {googleClientId, isLoggedIn} = props.loaderData
@@ -95,7 +95,7 @@ export default function Nav (props : Route.ComponentProps) {
                             )
                         )}
 
-                        {/* phones: round menu button, lilac-outlined like Log out */}
+                        {/* phones: round menu button, gold-outlined like Log out */}
                         {isLoggedIn && (
                             <button type="button"
                                     className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-gold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold md:hidden"
