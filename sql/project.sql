@@ -1,5 +1,7 @@
 set role admins;
 
+drop table if exists proposal_vote; -- ADDED: Royal Court voting
+drop table if exists proposal;      -- ADDED: Royal Court voting
 drop table if exists activity_rsvp;
 drop table if exists activity;
 drop table if exists member;
@@ -108,6 +110,38 @@ create table if not exists activity_rsvp (
                                              foreign key (member_id) references member(id) on delete cascade
 );
 create index on activity_rsvp(member_id);
+
+-- ADDED: Royal Court voting. Anyone on a trip proposes an activity, everyone votes,
+-- and the organizer "crowns" a winner, which becomes a real activity (activity_id).
+-- To add these two tables to an existing database WITHOUT wiping it, run sql/royal-court-voting.sql instead of this file.
+create table if not exists proposal (
+                                        id uuid not null default UUIDV7(),
+                                        trip_id uuid not null,
+                                        proposed_by uuid not null,
+                                        activity_id uuid, -- set when the organizer crowns it; the activity it became
+                                        address varchar(255),
+                                        created_at timestamptz not null default now(),
+                                        description text,
+                                        lat numeric(9,6) check (lat between -90 and 90),
+                                        lng numeric(9,6) check (lng between -180 and 180),
+                                        location varchar(255),
+                                        name varchar(255) not null,
+                                        primary key (id),
+                                        foreign key (trip_id) references trip(id) on delete cascade,
+                                        foreign key (proposed_by) references profile(id),
+                                        foreign key (activity_id) references activity(id) on delete set null
+);
+create index on proposal(trip_id);
+
+create table if not exists proposal_vote (
+                                             proposal_id uuid not null,
+                                             profile_id uuid not null,
+                                             created_at timestamptz not null default now(),
+                                             primary key (proposal_id, profile_id), -- one vote per person per proposal
+                                             foreign key (proposal_id) references proposal(id) on delete cascade,
+                                             foreign key (profile_id) references profile(id) on delete cascade
+);
+create index on proposal_vote(profile_id);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO itinerary_app;
 

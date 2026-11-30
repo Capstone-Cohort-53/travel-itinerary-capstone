@@ -9,6 +9,8 @@ import {chip, emphasis, eyebrow, Gem, goldButton, headline, outlineButton, Parch
 import {getTripInviteKitchenSink} from "~/utils/models/trip-invite.model";
 import {adultsAndChildren, type Attendance, getAttendance} from "~/utils/attendance";
 import {AttendanceTileDetails} from "~/components/attendance-tile-details";
+import {tripCountdown} from "~/utils/countdown";
+import {TripWeatherCard} from "~/components/trip-weather";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
@@ -21,7 +23,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
     // check the id before asking the API, so a mistyped URL gets a clear message
     const idResult = z.uuidv7().safeParse(params.tripId);
     if (!idResult.success) {
-        return {trip: null, activities: [], isOwner: false, attendance: null, message: "That is not a valid trip link.", activitiesMessage: null};
+        return {trip: null, activities: [], isOwner: false, attendance: null, countdown: null, message: "That is not a valid trip link.", activitiesMessage: null};
     }
     const tripId = idResult.data;
 
@@ -41,7 +43,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
         const message = tripResult.status.status === 404
             ? "This trip could not be found, or you are not a member of it."
             : tripResult.status.message;
-        return {trip: null, activities: [], isOwner: false, attendance: null, message, activitiesMessage: null};
+        return {trip: null, activities: [], isOwner: false, attendance: null, countdown: null, message, activitiesMessage: null};
     }
 
     // the trip still shows when only the activities failed, and says why they are missing
@@ -57,6 +59,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
         activities: activitiesResult.activities,
         isOwner,
         attendance,
+        // "103 days to go", worked out here on the server so the page shows the same text in the browser
+        countdown: tripCountdown(tripResult.trip.startDate, tripResult.trip.endDate),
         message: null,
         activitiesMessage,
     };
@@ -126,7 +130,7 @@ function TripTitle({title}: { title: string }) {
 const backLinkClass = "inline-flex min-h-11 items-center rounded-md text-sm font-bold text-bay hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
 
 export default function TripItinerary(props: Route.ComponentProps) {
-    const {trip, activities, isOwner, attendance, message, activitiesMessage} = props.loaderData;
+    const {trip, activities, isOwner, attendance, countdown, message, activitiesMessage} = props.loaderData;
 
     if (trip === null) {
         return (
@@ -155,6 +159,12 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         <p className="mt-2 text-[15px] text-bay">
                             {trip.destination} · {formatTripDate(trip.startDate)} – {formatTripDate(trip.endDate)} · {length} {length === 1 ? "day" : "days"}
                         </p>
+                        {/* countdown to the first day: gold while the trip is happening, navy before it */}
+                        {countdown && (
+                            <p className={`mt-3 inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-navy px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] ${countdown.isActive ? "bg-gold text-navy" : "bg-navy text-white"}`}>
+                                <span aria-hidden="true">⏳</span> {countdown.text}
+                            </p>
+                        )}
                     </div>
 
                     {/* phones: the buttons stacked full width (Edit trip and Add activity for the organizer only); wider screens: side by side on the right */}
@@ -167,6 +177,10 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         <Link to={`/travel-itinerary/${trip.id}`} className={outlineButton}>
                             Travelers &amp; Invites
                         </Link>
+                        {/* Royal Court voting: everyone on the trip proposes and votes on ideas */}
+                        <Link to={`/trip-itinerary/${trip.id}/royal-court`} className={outlineButton}>
+                            ♛ Royal Court vote
+                        </Link>
                         {isOwner && (
                             <Link to={`/travel-itinerary/${trip.id}/activity/new`} className={goldButton}>
                                 + Add activity
@@ -176,8 +190,10 @@ export default function TripItinerary(props: Route.ComponentProps) {
                 </div>
 
                 {/* About this trip: a full-width card right under the trip's name and dates */}
-                <div className="mt-6">
+                <div className="mt-6 space-y-6">
                     <TripCard trip={trip}/>
+                    {/* the weather for the trip's dates (forecast, or last year's on the same dates) */}
+                    <TripWeatherCard destination={trip.destination} startDate={trip.startDate} endDate={trip.endDate}/>
                 </div>
 
                 {/*

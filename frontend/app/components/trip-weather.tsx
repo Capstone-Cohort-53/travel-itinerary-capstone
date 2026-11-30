@@ -1,0 +1,60 @@
+import {useEffect, useState} from "react";
+import {findTripWeather, type TripWeather} from "~/utils/weather";
+import {eyebrow} from "~/components/royal";
+
+/**
+ * "The Royal Forecast" card on the trip itinerary: the weather for the trip's first week.
+ * Loads in the browser after the page shows, so the page never waits for it, and stays
+ * hidden when there's nothing to show (trip over, unknown place, or the weather service is down).
+ */
+export function TripWeatherCard({destination, startDate, endDate}: { destination: string | null, startDate: Date, endDate: Date }) {
+    const [weather, setWeather] = useState<TripWeather | null | 'loading'>('loading')
+
+    useEffect(() => {
+        let isCurrent = true
+        setWeather('loading')
+        void findTripWeather(destination, new Date(startDate), new Date(endDate)).then((result) => {
+            if (isCurrent) setWeather(result)
+        })
+        return () => {
+            isCurrent = false
+        }
+    }, [destination, new Date(startDate).getTime(), new Date(endDate).getTime()])
+
+    if (weather === null) return null
+
+    return (
+        <section aria-labelledby="royal-forecast" className="rounded-2xl border-[1.5px] border-navy bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="royal-forecast" className={eyebrow}>The Royal Forecast{destination ? ` · ${destination}` : ''}</h2>
+                {weather !== 'loading' && (
+                    <p className="text-xs text-bay">
+                        {weather.kind === 'forecast'
+                            ? 'Forecast from Open-Meteo'
+                            : 'Too far out to forecast: this is the weather on these dates last year'}
+                    </p>
+                )}
+            </div>
+
+            {weather === 'loading' ? (
+                <p role="status" className="mt-3 text-sm italic text-bay">Consulting the royal astronomers…</p>
+            ) : (
+                // one tile per day; scrolls sideways on phones instead of squeezing
+                <ul className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
+                    {weather.days.map((day) => (
+                        <li key={day.date} className="min-w-[5.5rem] flex-1 rounded-xl border-[1.5px] border-navy bg-parchment px-3 py-2.5 text-center text-navy">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-bay">
+                                {new Date(`${day.date}T00:00:00Z`).toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'})}
+                            </p>
+                            <p aria-hidden="true" className="mt-1 text-2xl leading-none">{day.emoji}</p>
+                            <p className="mt-1 text-xs text-bay">{day.summary}</p>
+                            <p className="mt-1 font-display text-lg font-extrabold leading-none">
+                                {day.high}°<span className="text-sm font-semibold text-bay"> / {day.low}°</span>
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    )
+}

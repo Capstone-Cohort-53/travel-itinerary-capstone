@@ -129,7 +129,10 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                             </div>
 
                             <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`} className="mt-4">
-                                <ul className="grid gap-3 sm:grid-cols-2">
+                                {/* @container: the cards go two across only when THIS box is wide enough (the Add Activity page),
+                                    not by screen size, so in a narrow sidebar (Royal Court) they stay one per row */}
+                                <div className="@container">
+                                <ul className="grid gap-3 @md:grid-cols-2">
                                     {shown.map((idea) => (
                                         <li key={idea.id} className="min-w-0">
                                             <button type="button"
@@ -138,7 +141,8 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                                                         onPick(idea)
                                                     }}
                                                     className="group flex h-full min-h-11 w-full flex-col rounded-xl border-[1.5px] border-navy bg-parchment px-4 py-3 text-left text-navy transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-lilac)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
-                                                <span className="flex items-start justify-between gap-2">
+                                                {/* flex-wrap: a long name pushes the "+ Use" tag onto its own line instead of being squeezed */}
+                                                <span className="flex flex-wrap items-start justify-between gap-2">
                                                     <span className="min-w-0 break-words font-bold leading-snug">{idea.name}</span>
                                                     <span className={`shrink-0 rounded-full border border-navy px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy ${picked === idea.id ? 'bg-lilac' : 'bg-transparent group-hover:bg-gold'}`}>
                                                         {picked === idea.id ? 'Added ✓' : '+ Use'}
@@ -151,6 +155,7 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                                         </li>
                                     ))}
                                 </ul>
+                                </div>
 
                                 {ideas.length > FIRST_SHOWN && (
                                     <button type="button" onClick={() => setShowAll(!showAll)}
