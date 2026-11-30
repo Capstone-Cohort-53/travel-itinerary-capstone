@@ -111,7 +111,7 @@ export default function ReuseTripPage({loaderData}: Route.ComponentProps) {
                 </header>
 
                 <div className="my-8">
-                    <GemDivider color="pink"/>
+                    <GemDivider color="ruby"/>
                 </div>
 
                 <form

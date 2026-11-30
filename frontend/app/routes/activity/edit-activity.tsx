@@ -115,7 +115,7 @@ function DeleteActivityButton({activityName}: { activityName: string }) {
     const isDeleting = fetcher.state !== 'idle'
 
     return (
-        <section className="flex flex-col gap-4 rounded-2xl border-[1.5px] border-dashed border-royal-red/60 p-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-6">
+        <section className="flex flex-col gap-4 rounded-2xl border-[1.5px] border-dashed border-ruby/60 p-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-6">
             <div className="text-sm text-navy">
                 <p className="font-display text-xl font-bold italic">Strike it from the decree</p>
                 <p className="mt-1">It's removed from the itinerary for everyone. This can't be undone.</p>

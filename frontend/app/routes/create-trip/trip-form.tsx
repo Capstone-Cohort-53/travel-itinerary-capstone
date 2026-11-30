@@ -81,7 +81,7 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                 </header>
 
                 <div className="my-8">
-                    <GemDivider color="pink"/>
+                    <GemDivider color="ruby"/>
                 </div>
 
                 <div className={`grid gap-8 lg:items-start ${aside ? "lg:grid-cols-[1fr_15rem]" : ""}`}>
@@ -98,7 +98,7 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                     }}
                 >
                     {serverErrors.map((error) => (
-                        <p key={String(error)} role="alert" className="text-sm font-medium text-royal-red">{String(error)}</p>
+                        <p key={String(error)} role="alert" className="text-sm font-medium text-ruby">{String(error)}</p>
                     ))}
 
                     {/*STEP 10: one form.Field per input*/}

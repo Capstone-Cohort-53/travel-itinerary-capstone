@@ -35,18 +35,18 @@ const features = [
         article: "Article II",
         title: "Thou shalt summon thy girls",
         text: "Send invites by email, little royals included.",
-        icon: <Gem color="pink" size={40}/>,
+        icon: <Gem color="ruby" size={40}/>,
     },
     {
         article: "Article III",
         title: "Thou shalt know who's in",
         text: "RSVPs for every activity, in one place: Going, Maybe or Not going.",
-        icon: <Gem color="lilac" size={40}/>,
+        icon: <Gem color="gold" size={40}/>,
     },
 ]
 
-// the italic "view my trips →" link beside the seal, underlined in pink like the design
-const scriptLinkClasses = 'inline-flex min-h-11 items-center border-b-2 border-pink font-display text-xl italic text-navy hover:border-gold focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:text-[22px]'
+// the italic "view my trips →" link beside the seal, underlined in ruby (CHANGED: was pink)
+const scriptLinkClasses = 'inline-flex min-h-11 items-center border-b-2 border-ruby font-display text-xl italic text-navy hover:border-gold focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:text-[22px]'
 
 
 // a navy rule with a gem in the middle, under the headline
@@ -54,7 +54,7 @@ function HeadlineRule() {
     return (
         <div aria-hidden="true" className="flex w-full max-w-[420px] items-center gap-2.5">
             <span className="h-px flex-1 bg-navy"/>
-            <Gem color="pink" size={20}/>
+            <Gem color="ruby" size={20}/>
             <span className="h-px flex-1 bg-navy"/>
         </div>
     )
@@ -63,7 +63,7 @@ function HeadlineRule() {
 
 export default function Home(props: Route.ComponentProps) {
     const {isLoggedIn, googleClientId} = props.loaderData
-    // the signed-out headline's pink phrase rotates through kinds of trips
+    // the signed-out headline's ruby phrase rotates through kinds of trips
     const rotation = useRotatingTrip()
 
     return (
@@ -74,7 +74,7 @@ export default function Home(props: Route.ComponentProps) {
                     {/* hero: centered proclamation, then the seal (signed in) or the Google sign-up (signed out) */}
                     <section className="flex flex-col items-center gap-6 text-center sm:gap-7">
                         <div aria-hidden="true" className="flex items-end gap-3">
-                            <Gem color="lilac" size={26}/>
+                            <Gem color="gold" size={26}/>
                             <Crown size={44}/>
                             <Gem color="sapphire" size={26}/>
                         </div>
@@ -126,13 +126,13 @@ export default function Home(props: Route.ComponentProps) {
                     {/* the "From the Royal Album" photo carousel, between the welcome and the articles, as in the design */}
                     <RoyalAlbum/>
 
-                    {/* the three articles: stacked on phones, three across with lilac rules on wider screens */}
+                    {/* the three articles: stacked on phones, three across with gold rules on wider screens */}
                     <section aria-label="What TripsQueen does" className="border-t-2 border-navy pt-10">
-                        <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-lilac">
+                        <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-gold/60">
                             {features.map((feature) => (
                                 <article key={feature.title} className="flex flex-col items-center gap-2 px-2 text-center md:px-6">
                                     <span aria-hidden="true">{feature.icon}</span>
-                                    <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-royal-red">{feature.article}</p>
+                                    <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-ruby">{feature.article}</p>
                                     <h2 className="font-display text-2xl font-bold italic">{feature.title}</h2>
                                     <p className="text-[15px] leading-relaxed text-bay">{feature.text}</p>
                                 </article>

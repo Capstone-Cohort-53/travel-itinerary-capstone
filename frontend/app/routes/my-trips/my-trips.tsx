@@ -75,11 +75,13 @@ export async function loader({request}: Route.LoaderArgs) {
 }
 
 // rotating gems for the trip icon circles, and chip colors for the "Summoned by" tags
-const gemColors = ['pink', 'lilac', 'sapphire'] as const
-const pillColors = ['bg-lilac!', 'bg-peach!']
+const gemColors = ['ruby', 'gold', 'sapphire'] as const
+// CHANGED (restyle): indigo and gold (was lilac and peach)
+const pillColors = ['bg-bay! text-white!', 'bg-gold! text-navy!']
 
 // a trip row: white card with a navy outline, gold focus ring
-const rowClasses = 'flex min-h-11 items-center gap-3 rounded-2xl border-[1.5px] border-navy bg-white transition-colors hover:bg-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-parchment'
+// CHANGED (restyle): the place/date and countdown lines are 15px and section labels 12px (were 13px and 11px), since Jost reads smaller
+const rowClasses = 'flex min-h-11 items-center gap-3 rounded-2xl border-[1.5px] border-navy bg-white transition-colors hover:bg-parchment/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory'
 
 
 // a navy rule with a gem in the middle, under the heading
@@ -87,7 +89,7 @@ function HeadingRule() {
     return (
         <div aria-hidden="true" className="flex w-full items-center gap-2.5">
             <span className="h-px flex-1 bg-navy"/>
-            <Gem color="pink" size={20}/>
+            <Gem color="ruby" size={20}/>
             <span className="h-px flex-1 bg-navy"/>
         </div>
     )
@@ -104,7 +106,7 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                 <div className="flex flex-col gap-7">
 
                     {message && (
-                        <p role="alert" className="rounded-2xl border-[1.5px] border-royal-red bg-white p-4 font-medium text-royal-red">{message}</p>
+                        <p role="alert" className="rounded-2xl border-[1.5px] border-ruby bg-white p-4 font-medium text-ruby">{message}</p>
                     )}
 
                     {/* heading and the gold "new trip" button: stacked on phones, side by side on wider screens */}
@@ -126,7 +128,7 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
 
                         {/* trips the signed-in user owns */}
                         <section aria-labelledby="planned-heading">
-                            <h2 id="planned-heading" className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-bay">
+                            <h2 id="planned-heading" className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-bay">
                                 Planned by you
                             </h2>
 
@@ -146,21 +148,21 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                                 <span className="min-w-0 flex-1">
                                                     {/* phones: the "Up next" tag sits above the name, so the name gets the full width */}
                                                     {trip.id === upNextId && (
-                                                        <span className={`${chip} mb-1 whitespace-nowrap bg-pink! sm:hidden`}>Up next</span>
+                                                        <span className={`${chip} mb-1 whitespace-nowrap bg-ruby! sm:hidden`}>Up next</span>
                                                     )}
                                                     <span className="block break-words font-display text-xl font-semibold leading-tight sm:text-[26px]">{trip.title}</span>
-                                                    <span className="block text-[13px] text-bay">
+                                                    <span className="block text-[15px] text-bay">
                                                         {trip.destination} · {trip.dates}
                                                     </span>
                                                     {/* ADDED: days left until the trip */}
                                                     {!trip.ended && (
-                                                        <span className="mt-0.5 block text-[13px] font-bold text-navy">
+                                                        <span className="mt-0.5 block text-[15px] font-bold text-navy">
                                                             <span aria-hidden="true">⏳ </span>{trip.countdown}
                                                         </span>
                                                     )}
                                                 </span>
                                                 {trip.id === upNextId && (
-                                                    <span className={`${chip} shrink-0 self-start whitespace-nowrap bg-pink! max-sm:hidden`}>Up next</span>
+                                                    <span className={`${chip} shrink-0 self-start whitespace-nowrap bg-ruby! max-sm:hidden`}>Up next</span>
                                                 )}
                                             </Link>
                                         </li>
@@ -171,7 +173,7 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
 
                         {/* trips someone else planned that the user has joined */}
                         <section aria-labelledby="invites-heading"
-                                 className="self-start rounded-2xl border-[1.5px] border-navy bg-lilac/15 p-5 sm:p-6">
+                                 className="self-start rounded-2xl border-[1.5px] border-navy bg-parchment/50 p-5 sm:p-6">
                             <h2 id="invites-heading" className="font-display text-[26px] font-bold italic leading-tight">Royal Summons</h2>
                             <p className="mt-2 text-[15px] leading-normal text-bay">
                                 Trips other queens have invited you to. Open one to see the plan and RSVP.
@@ -189,7 +191,7 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                                     <span className="block break-words font-display text-xl font-semibold">{trip.title}</span>
                                                     {/* ADDED: days left until the trip */}
                                                     {!trip.ended && (
-                                                        <span className="block text-[13px] font-bold text-navy">
+                                                        <span className="block text-[15px] font-bold text-navy">
                                                             <span aria-hidden="true">⏳ </span>{trip.countdown}
                                                         </span>
                                                     )}
@@ -210,7 +212,7 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
 
                     {/* ADDED: reuse a past trip. Each one opens the Reuse page, which copies it with its activities */}
                     <section aria-labelledby="reuse-heading">
-                        <h2 id="reuse-heading" className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-bay">
+                        <h2 id="reuse-heading" className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-bay">
                             Reuse a past trip
                         </h2>
                         <p className="mb-3 text-[15px] text-bay">
@@ -229,9 +231,9 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                               className={`${rowClasses} justify-between py-3 pl-4 pr-3`}>
                                             <span className="min-w-0">
                                                 <span className="block break-words font-display text-xl font-semibold">{trip.title}</span>
-                                                <span className="block text-[13px] text-bay">{trip.destination} · {trip.dates}</span>
+                                                <span className="block text-[15px] text-bay">{trip.destination} · {trip.dates}</span>
                                             </span>
-                                            <span className={`${chip} shrink-0 whitespace-nowrap bg-peach!`}>
+                                            <span className={`${chip} shrink-0 whitespace-nowrap bg-gold! text-navy!`}>
                                                 Reuse<span className="sr-only"> {trip.title}</span>
                                             </span>
                                         </Link>

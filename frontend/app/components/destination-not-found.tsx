@@ -5,7 +5,7 @@
  */
 export function DestinationNotFound({destination, what}: { destination: string | null, what: string }) {
     return (
-        <p role="status" className="mt-3 rounded-xl border-[1.5px] border-dashed border-bay bg-mist/40 p-3 text-xs text-navy">
+        <p role="status" className="mt-3 rounded-xl border-[1.5px] border-dashed border-bay bg-parchment/60 p-3 text-xs text-navy">
             {destination?.trim()
                 ? <>We couldn't find <span className="font-bold">“{destination.trim()}”</span> on the map, so {what} can't be shown. </>
                 : <>This trip has no destination yet, so {what} can't be shown. </>}

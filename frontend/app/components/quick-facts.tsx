@@ -47,8 +47,9 @@ export function QuickFactsCard({destination, startDate, endDate}: { destination:
 
     const facts = result !== 'loading' && result.status === 'ok' ? result.facts : null
 
-    const factClass = 'min-w-0 rounded-xl border-[1.5px] border-navy bg-parchment px-4 py-3 text-navy'
-    const factLabel = 'text-[10px] font-bold uppercase tracking-[0.14em] text-bay'
+    const factClass = 'min-w-0 rounded-xl border-[1.5px] border-navy bg-ivory px-4 py-3 text-navy'
+    // CHANGED (restyle): text one step bigger in this card (labels 12px, fine print 13px, values 15px), since Jost reads smaller
+    const factLabel = 'text-xs font-bold uppercase tracking-[0.14em] text-bay'
 
     return (
         <section aria-labelledby="quick-facts" className="rounded-2xl border-[1.5px] border-navy bg-white p-5 sm:p-6">
@@ -76,7 +77,7 @@ export function QuickFactsCard({destination, startDate, endDate}: { destination:
                             ) : (
                                 <>
                                     <span className="block font-display text-lg font-extrabold leading-tight">{facts.currency.name} ({facts.currency.code})</span>
-                                    <span className="mt-0.5 block text-sm text-bay">
+                                    <span className="mt-0.5 block text-[15px] text-bay">
                                         {facts.currency.isHome
                                             ? 'Same as home: no exchange needed'
                                             : facts.currency.rate === null
@@ -84,7 +85,7 @@ export function QuickFactsCard({destination, startDate, endDate}: { destination:
                                                 : `1 USD = ${formatRate(facts.currency.rate)} ${facts.currency.code}`}
                                     </span>
                                     {facts.currency.rateDate && (
-                                        <span className="mt-0.5 block text-[11px] text-bay">
+                                        <span className="mt-0.5 block text-[13px] text-bay">
                                             Rate from {formatDay(facts.currency.rateDate, {month: 'short', day: 'numeric'})}, via Frankfurter
                                         </span>
                                     )}
@@ -102,7 +103,7 @@ export function QuickFactsCard({destination, startDate, endDate}: { destination:
                             ) : (
                                 <>
                                     <span className="block font-display text-lg font-extrabold leading-tight">{timeDifference(facts.time.hoursAhead)}</span>
-                                    <span className="mt-0.5 block text-sm text-bay">
+                                    <span className="mt-0.5 block text-[15px] text-bay">
                                         Right now there: {new Date().toLocaleTimeString('en-US', {timeZone: facts.time.timeZone, hour: 'numeric', minute: '2-digit', weekday: 'short'})}
                                     </span>
                                 </>
@@ -128,7 +129,7 @@ export function QuickFactsCard({destination, startDate, endDate}: { destination:
                                             </li>
                                         ))}
                                     </ul>
-                                    <span className="mt-1 block text-[11px] text-bay">Expect closures and bigger crowds</span>
+                                    <span className="mt-1 block text-[13px] text-bay">Expect closures and bigger crowds</span>
                                 </>
                             )}
                         </dd>

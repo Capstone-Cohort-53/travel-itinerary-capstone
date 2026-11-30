@@ -23,7 +23,7 @@ import {getAttendance} from "~/utils/attendance";
 import {AttendanceTileDetails} from "~/components/attendance-tile-details";
 import {LoadError} from "~/components/load-error";
 // roster table in the Royal Decree look: white rows, small Blue Bay capitals
-// over a navy rule for the header, rows split by a thin mist line (no stripes)
+// over a navy rule for the header, rows split by a thin parchment line (no stripes)
 const royalTableTheme = createTheme({
     table: {
         root: {
@@ -33,17 +33,18 @@ const royalTableTheme = createTheme({
         head: {
             base: "text-[11px] uppercase tracking-[0.16em] text-bay",
             cell: {
-                base: "bg-white px-3 py-3 font-bold text-bay border-b-[1.5px] border-navy"
+                // CHANGED (restyle): px-2.5 (was px-3) so the wider Jost text still fits beside the sidebar
+                base: "bg-white px-2.5 py-3 font-bold text-bay border-b-[1.5px] border-navy"
             }
         },
         // less padding than Flowbite's default (px-6 py-4) so the table fits beside the Attendance sidebar
         body: {
             cell: {
-                base: "px-3 py-3"
+                base: "px-2.5 py-3" // CHANGED (restyle): was px-3, see the header cells above
             }
         },
         row: {
-            base: "bg-white border-b border-mist text-navy"
+            base: "bg-white border-b border-parchment text-navy"
         }
     }
 });
@@ -170,13 +171,14 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
     // RSVP totals come from the shared helper, so the trip itinerary's Royal Headcount card shows the same numbers
     const attendance = getAttendance(travelers)
 
-    // the four RSVP answers, in the design's tile colors: peach (kept on this page), lilac, watermelon, mist.
+    // the four RSVP answers. CHANGED (restyle): gold, indigo, ruby and soft parchment (was peach, lilac, watermelon, mist).
+    // each color carries its own text color, and every tile shows its label, so color is never the only clue.
     // showHeadcount: only Going and Maybe bring people, so only they list adults and children
     const segments = [
-        {label: 'Going', group: attendance.going, color: 'bg-peach', showHeadcount: true},
-        {label: 'Maybe', group: attendance.maybe, color: 'bg-lilac', showHeadcount: true},
-        {label: 'Not going', group: attendance.notGoing, color: 'bg-pink', showHeadcount: false},
-        {label: 'No response', group: attendance.noResponse, color: 'bg-mist', showHeadcount: false},
+        {label: 'Going', group: attendance.going, color: 'bg-gold text-navy', showHeadcount: true},
+        {label: 'Maybe', group: attendance.maybe, color: 'bg-bay text-white', showHeadcount: true},
+        {label: 'Not going', group: attendance.notGoing, color: 'bg-ruby text-white', showHeadcount: false},
+        {label: 'No response', group: attendance.noResponse, color: 'bg-parchment text-navy', showHeadcount: false},
     ]
     const totalAnswers = segments.reduce((sum, segment) => sum + segment.group.count, 0)
 
@@ -266,7 +268,7 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
             <aside className="order-first rounded-2xl border-[1.5px] border-navy bg-white lg:order-none lg:sticky lg:top-24">
                 <div className="space-y-4 p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                        <Gem color="lilac" size={22}/>
+                        <Gem color="gold" size={22}/>
                         <h2 className="font-display text-2xl font-bold italic text-navy">Attendance</h2>
                         <span className="rounded-full bg-navy px-2.5 py-1 text-[10px] font-bold uppercase leading-tight tracking-[0.14em] text-white">
                             Organizer only
@@ -278,8 +280,8 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
                     ) : (<>
                     <p className="text-sm text-bay">Trip RSVPs · {travelers.length} invited</p>
 
-                    {/* one bar split by how people answered; empty mist until someone is invited */}
-                    <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-mist">
+                    {/* one bar split by how people answered; empty parchment until someone is invited */}
+                    <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-parchment">
                         {totalAnswers > 0 && segments.map((segment) => (
                             <div key={segment.label} className={segment.color}
                                  style={{width: `${(segment.group.count / totalAnswers) * 100}%`}}/>
@@ -289,7 +291,7 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
                     {/* colored tiles with Playfair numbers, like the design; 2x2, one row of four on tablets */}
                     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
                         {segments.map((segment) => (
-                            <div key={segment.label} className={`rounded-[14px] px-3.5 py-3 text-navy ${segment.color}`}>
+                            <div key={segment.label} className={`rounded-[14px] px-3.5 py-3 ${segment.color}`}>
                                 <dt className="text-[10px] font-bold uppercase tracking-[0.14em]">
                                     {segment.label}
                                 </dt>

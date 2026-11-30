@@ -64,19 +64,19 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
 
     return (
         <section aria-labelledby={`${id}-title`}
-                 className="rounded-2xl border-[1.5px] border-navy bg-[#f6eff7] p-5 text-navy shadow-[5px_5px_0_var(--color-lilac)] sm:p-6">
+                 className="rounded-2xl border-[1.5px] border-navy bg-parchment/50 p-5 text-navy shadow-[5px_5px_0_var(--color-gold)] sm:p-6">
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-royal-red">Counsel for the court</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-ruby">Counsel for the court</p>
                     <h2 id={`${id}-title`} className="mt-1 flex items-center gap-2 font-display text-2xl font-bold italic">
-                        Need ideas? <Gem color="pink" size={20}/>
+                        Need ideas? <Gem color="ruby" size={20}/>
                     </h2>
                     <p className="mt-1 text-sm text-bay">
                         Popular things to do in {destination?.trim() || 'this area'}. Pick one to fill in the form, then make it your own.
                     </p>
                 </div>
                 <button type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls={`${id}-body`}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-navy px-4 text-xs font-bold uppercase tracking-[0.14em] text-navy hover:bg-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-navy px-4 text-xs font-bold uppercase tracking-[0.14em] text-navy hover:bg-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory">
                     {isOpen ? 'Hide' : 'Show'}
                 </button>
             </div>
@@ -93,7 +93,7 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                                 {' '}Ideas work best when the trip's destination is a real city, like "Santa Fe, NM" or "Kyoto, Japan".
                             </p>
                             <button type="button" onClick={() => setAttempt(attempt + 1)}
-                                    className="inline-flex min-h-11 items-center rounded-md px-1 font-bold text-royal-red underline decoration-[1.5px] underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                                    className="inline-flex min-h-11 items-center rounded-md px-1 font-bold text-ruby underline decoration-[1.5px] underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                                 Try again
                             </button>
                         </div>
@@ -121,7 +121,7 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                                                     setTab(category)
                                                     setShowAll(false)
                                                 }}
-                                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-navy px-4 text-sm font-bold text-navy transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-parchment ${selected ? 'bg-gold shadow-[0_3px_0_var(--color-gold-dark)]' : 'bg-parchment hover:bg-white'}`}>
+                                                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-navy px-4 text-sm font-bold text-navy transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-ivory ${selected ? 'bg-gold shadow-[0_3px_0_var(--color-gold-dark)]' : 'bg-ivory hover:bg-white'}`}>
                                             <span aria-hidden="true">{emoji}</span> {label}
                                         </button>
                                     )
@@ -140,11 +140,11 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                                                         setPicked(idea.id)
                                                         onPick(idea)
                                                     }}
-                                                    className="group flex h-full min-h-11 w-full flex-col rounded-xl border-[1.5px] border-navy bg-parchment px-4 py-3 text-left text-navy transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-lilac)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-parchment">
+                                                    className="group flex h-full min-h-11 w-full flex-col rounded-xl border-[1.5px] border-navy bg-ivory px-4 py-3 text-left text-navy transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--color-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory">
                                                 {/* flex-wrap: a long name pushes the "+ Use" tag onto its own line instead of being squeezed */}
                                                 <span className="flex flex-wrap items-start justify-between gap-2">
                                                     <span className="min-w-0 break-words font-bold leading-snug">{idea.name}</span>
-                                                    <span className={`shrink-0 rounded-full border border-navy px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy ${picked === idea.id ? 'bg-lilac' : 'bg-transparent group-hover:bg-gold'}`}>
+                                                    <span className={`shrink-0 rounded-full border border-navy px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy ${picked === idea.id ? 'bg-bay text-white!' : 'bg-transparent group-hover:bg-gold'}`}>
                                                         {picked === idea.id ? 'Added ✓' : '+ Use'}
                                                     </span>
                                                 </span>
@@ -159,7 +159,7 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
 
                                 {ideas.length > FIRST_SHOWN && (
                                     <button type="button" onClick={() => setShowAll(!showAll)}
-                                            className="mt-2 inline-flex min-h-11 items-center rounded-md px-1 text-sm font-bold text-royal-red underline decoration-[1.5px] underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                                            className="mt-2 inline-flex min-h-11 items-center rounded-md px-1 text-sm font-bold text-ruby underline decoration-[1.5px] underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
                                         {showAll ? 'Show fewer' : `Show all ${ideas.length}`}
                                     </button>
                                 )}
@@ -171,7 +171,7 @@ export function NeedIdeas({near, destination, onPick}: NeedIdeasProps) {
                             </p>
 
                             {/* Wikivoyage's text is CC BY-SA: credit it and link to the guide */}
-                            <p className="mt-4 border-t border-lilac pt-3 text-xs text-bay">
+                            <p className="mt-4 border-t border-gold/60 pt-3 text-xs text-bay">
                                 Ideas from the <a href={result.pageUrl} target="_blank" rel="noreferrer" className="underline hover:text-navy">
                                 Wikivoyage guide to {result.pageTitle}<span className="sr-only"> (opens in a new tab)</span></a>, shared under{' '}
                                 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer" className="underline hover:text-navy">

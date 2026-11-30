@@ -45,7 +45,7 @@ export default function CreateTrip() {
 /** The small card beside the form: what happens after the trip is saved. */
 function NextUpCard() {
     return (
-        <div className="rounded-2xl border-[1.5px] border-navy bg-lilac/25 p-5">
+        <div className="rounded-2xl border-[1.5px] border-navy bg-parchment/60 p-5">
             <Crown size={28}/>
             <h2 className="mt-2 font-display text-xl font-extrabold text-navy">Next up</h2>
             <p className="mt-1 text-sm text-navy">After you save, add activities to each day and invite your travelers.</p>

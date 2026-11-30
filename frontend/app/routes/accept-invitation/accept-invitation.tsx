@@ -50,9 +50,9 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
 function SummonsCrest() {
     return (
         <div aria-hidden="true" className="flex items-end gap-2.5">
-            <Gem color="lilac" size={24}/>
+            <Gem color="gold" size={24}/>
             <Crown size={48}/>
-            <Gem color="pink" size={24}/>
+            <Gem color="ruby" size={24}/>
         </div>
     )
 }
@@ -101,7 +101,7 @@ export default function AcceptInvite(props: Route.ComponentProps) {
                 timeZone UTC matches the itinerary page so dates don't show a day early */}
             <div className="flex flex-col items-center gap-4 text-center sm:gap-5">
                 <SummonsCrest/>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-royal-red sm:text-sm">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-ruby sm:text-sm">
                     You have been summoned
                 </p>
                 <p className="break-words font-display text-lg italic text-bay sm:text-2xl">
