@@ -15,6 +15,8 @@ route('/travel-itinerary/:id/activity/new','routes/activity/activity.tsx'),
     route('/trip-itinerary/:tripId/royal-court', 'routes/royal-court/royal-court.tsx'),
     // "Add to my calendar": downloads the trip as an .ics file (no page, just the file)
     route('/trip-itinerary/:tripId/calendar.ics', 'routes/trip-itinerary/calendar.ts'),
+    // ADDED: trip checklist ("Getting ready"): a private list per traveler plus one shared list
+    route('/trip-itinerary/:tripId/checklist', 'routes/checklist/checklist.tsx'),
 
     route('/travel-itinerary/:id', 'routes/travel-itinerary/travel-itinerary.tsx'),
     route('/profile', 'routes/profile/profile.tsx'),
