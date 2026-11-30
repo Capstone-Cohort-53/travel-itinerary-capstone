@@ -543,7 +543,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                     </div>
 
                     {/* ── side panel: the trip, a live preview of the itinerary card, and who can see it ── */}
-                    <aside className="min-w-0 space-y-5 lg:sticky lg:top-6">
+                    <aside className="min-w-0 space-y-5 lg:sticky lg:top-24">
                         <div className={card}>
                             <p className={eyebrow}>The trip</p>
                             <p className="mt-1.5 break-words font-display text-[22px] font-semibold leading-tight text-navy">{trip.title}</p>

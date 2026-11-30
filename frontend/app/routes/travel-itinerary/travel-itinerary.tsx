@@ -263,7 +263,7 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
 
             {/* Attendance card: parchment with a navy border and a gem.
                 phones and tablets: shown first, above the RSVP form; large screens: a sticky sidebar on the right */}
-            <aside className="order-first rounded-2xl border-[1.5px] border-navy bg-white lg:order-none lg:sticky lg:top-6">
+            <aside className="order-first rounded-2xl border-[1.5px] border-navy bg-white lg:order-none lg:sticky lg:top-24">
                 <div className="space-y-4 p-5">
                     <div className="flex flex-wrap items-center gap-2">
                         <Gem color="lilac" size={22}/>
