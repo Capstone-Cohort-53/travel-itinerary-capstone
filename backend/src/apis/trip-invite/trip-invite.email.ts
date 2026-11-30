@@ -69,6 +69,13 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
     // the subject is plain text: no escaping, but no line breaks either (they'd break the email header)
     const subject = `${organizerName} invites you to ${tripTitle} | ${SITE_NAME}`.replace(/[\r\n]+/g, ' ')
 
+    // the website's fleur-de-lis pattern (frontend/public/backgrounds), so the email matches the site.
+    // Email apps need a full public URL, so it's built from the invite link's own address
+    // (PUBLIC_URL), which is the same site that serves the image. Navy stays as the fallback color
+    // for apps that block images or don't support backgrounds (e.g. desktop Outlook).
+    const backgroundUrl = `${new URL(inviteLink).origin}/backgrounds/royal-pattern-tile.jpg`
+    const pageBackground = `background-color:${NAVY};background-image:url('${backgroundUrl}');background-repeat:repeat;`
+
     // one row of the trip-details card
     const detailRow = (label: string, value: string): string => `
               <tr>
@@ -83,12 +90,13 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${e(subject)}</title>
 </head>
-<body style="margin:0;padding:0;background:${NAVY};">
+<body style="margin:0;padding:0;${pageBackground}">
   <!-- preview text: what inbox lists show next to the subject -->
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
     ${e(organizerName)} has summoned you to ${e(destination)}, ${e(dates)}. ${whenLeft}.
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${NAVY};">
+  <!-- pattern background: the style for modern apps, the old background attribute for older ones -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" background="${backgroundUrl}" bgcolor="${NAVY}" style="${pageBackground}">
     <tr>
       <td align="center" style="padding:32px 12px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
@@ -153,9 +161,11 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
             </td>
           </tr>
 
-          <!-- footer: who sent this and why, so it doesn't look like spam -->
+          <!-- footer: who sent this and why, so it doesn't look like spam.
+               It sits on a navy strip (after a 20px spacer row) so the small text stays readable over the pattern -->
+          <tr><td style="height:20px;line-height:20px;font-size:0;">&nbsp;</td></tr>
           <tr>
-            <td style="padding:20px 12px 0;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#c9c3d6;">
+            <td bgcolor="${NAVY}" style="background-color:${NAVY};border-radius:12px;padding:14px 16px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#c9c3d6;">
               Sent by <a href="${SITE_URL}" style="color:${GOLD};text-decoration:none;font-weight:bold;">${SITE_NAME}</a> · <a href="${SITE_URL}" style="color:#c9c3d6;">${SITE_LABEL}</a><br>
               You're receiving this because ${e(organizerName)} invited you to a trip on ${SITE_NAME}.<br>
               Not expecting it? You can safely ignore this email.
