@@ -23,16 +23,19 @@ import {Link} from "react-router";
 const buttonBase = 'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[13px] font-bold uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The main action: gold pill with a pressed edge. One per section, at most. */
-export const goldButton = `${buttonBase} bg-gold text-navy shadow-[0_4px_0_var(--color-gold-dark)] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-gold-dark)] focus-visible:ring-navy focus-visible:ring-offset-parchment`
+export const goldButton = `${buttonBase} bg-gold text-navy shadow-[0_4px_0_var(--color-gold-dark)] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-gold-dark)] focus-visible:ring-navy focus-visible:ring-offset-ivory`
 
-/** A second action beside a gold one, on parchment: navy outline. */
-export const outlineButton = `${buttonBase} border-[1.5px] border-navy bg-transparent text-navy hover:bg-navy/5 focus-visible:ring-gold focus-visible:ring-offset-parchment`
+/** ADDED (restyle): a secondary action that needs more weight than an outline: Royal Indigo with white text. */
+export const indigoButton = `${buttonBase} bg-bay text-white hover:brightness-110 focus-visible:ring-gold focus-visible:ring-offset-ivory`
 
-/** A second action on the navy background (navbar, footer): lilac outline. */
-export const outlineButtonOnNavy = `${buttonBase} border-[1.5px] border-lilac bg-transparent text-white hover:bg-white/10 focus-visible:ring-gold focus-visible:ring-offset-navy`
+/** A second action beside a gold one, on ivory: navy outline. */
+export const outlineButton = `${buttonBase} border-[1.5px] border-navy bg-transparent text-navy hover:bg-navy/5 focus-visible:ring-gold focus-visible:ring-offset-ivory`
 
-/** A destructive action (delete, remove): royal red outline. */
-export const dangerButton = `${buttonBase} border-[1.5px] border-royal-red bg-transparent text-royal-red hover:bg-royal-red/5 focus-visible:ring-royal-red focus-visible:ring-offset-parchment`
+/** A second action on the navy background (navbar, footer): CHANGED (restyle) to a gold outline (was lilac). */
+export const outlineButtonOnNavy = `${buttonBase} border-[1.5px] border-gold bg-transparent text-white hover:bg-white/10 focus-visible:ring-gold focus-visible:ring-offset-navy`
+
+/** A destructive action (delete, remove): CHANGED (restyle) to Royal Ruby with white text, per the style guide (was a red outline). */
+export const dangerButton = `${buttonBase} bg-ruby text-white hover:brightness-110 focus-visible:ring-ruby focus-visible:ring-offset-ivory`
 
 /** The small spaced-out capitals above a heading: "WELCOME BACK, YOUR MAJESTY". */
 export const eyebrow = 'text-xs font-bold uppercase tracking-[0.18em] text-bay'
@@ -40,14 +43,16 @@ export const eyebrow = 'text-xs font-bold uppercase tracking-[0.18em] text-bay'
 /** A big Playfair headline; wrap the words to emphasize in <em className={emphasis}>. */
 export const headline = 'font-display font-extrabold leading-[1.02] text-navy'
 
-/** Italic watermelon-pink emphasis inside a headline ("Thy kingdom awaits, *Ana.*"). Large text only: too light for small text on cream. */
-export const emphasis = 'italic text-pink'
+/** Italic emphasis inside a headline ("Thy kingdom awaits, *Ana.*"). CHANGED (restyle): Royal Ruby (was watermelon pink), which also reads at small sizes. */
+export const emphasis = 'italic text-ruby'
 
-/** A small pill tag: lilac (selected RSVPs and tags) by default. */
-export const chip = 'inline-flex items-center rounded-full bg-lilac px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-navy'
+/** A small pill tag. CHANGED (restyle): Royal Indigo with white text by default (was lilac).
+ *  For another color, override both: `${chip} bg-gold! text-navy!` or `${chip} bg-ruby!`. */
+export const chip = 'inline-flex items-center rounded-full bg-bay px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white'
 
 /** A plain card inside a parchment page. */
-export const card = 'rounded-2xl border-[1.5px] border-navy bg-parchment p-5'
+// CHANGED (restyle): adds the soft navy card shadow from the style guide
+export const card = 'rounded-2xl border-[1.5px] border-navy bg-ivory p-5 shadow-card'
 
 /** Form labels: small spaced-out capitals in Blue Bay, like the design. The wording stays plain so the forms are easy to use. */
 export const label = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-bay'
@@ -58,7 +63,7 @@ export const input = 'block w-full rounded-xl border-[1.5px] border-navy bg-whit
 
 // ── icons ──
 
-/** The TripsQueen crown: gold, with a pink jewel. `outline` is its stroke: navy on parchment, white on navy. */
+/** The TripsQueen crown: gold, with a ruby jewel. `outline` is its stroke: navy on parchment, white on navy. */
 export function Crown({size = 30, outline = '#031136', className}: { size?: number, outline?: string, className?: string }) {
     return (
         <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className={className}>
@@ -67,15 +72,17 @@ export function Crown({size = 30, outline = '#031136', className}: { size?: numb
             <circle cx="4.5" cy="9" r="2" fill="#D4AF37" stroke={outline} strokeWidth="1.6"/>
             <circle cx="27.5" cy="9" r="2" fill="#D4AF37" stroke={outline} strokeWidth="1.6"/>
             <rect x="4" y="25.5" width="24" height="3" rx="1.5" fill={outline}/>
-            <path d="M16 14.5l2.6 3-2.6 3.6-2.6-3.6z" fill="#FD6B6C" stroke={outline} strokeWidth="1.2"/>
+            {/* CHANGED (restyle): ruby jewel (was watermelon pink) */}
+            <path d="M16 14.5l2.6 3-2.6 3.6-2.6-3.6z" fill="#9B111E" stroke={outline} strokeWidth="1.2"/>
         </svg>
     )
 }
 
-const GEM_COLORS = {pink: '#FD6B6C', lilac: '#C7A2CB', sapphire: '#434A90'}
+// CHANGED (restyle): ruby, gold and sapphire (indigo), the approved palette (was pink, lilac and sapphire)
+const GEM_COLORS = {ruby: '#9B111E', gold: '#D4AF37', sapphire: '#434A90'}
 
-/** A faceted gemstone: pink, lilac or sapphire. */
-export function Gem({color = 'pink', size = 28, outline = '#031136', className}: {
+/** A faceted gemstone: ruby, gold or sapphire. */
+export function Gem({color = 'ruby', size = 28, outline = '#031136', className}: {
     color?: keyof typeof GEM_COLORS, size?: number, outline?: string, className?: string,
 }) {
     return (
@@ -88,13 +95,13 @@ export function Gem({color = 'pink', size = 28, outline = '#031136', className}:
     )
 }
 
-/** A thin lilac rule with a gem in the middle, between sections. */
-export function GemDivider({color = 'lilac'}: { color?: keyof typeof GEM_COLORS }) {
+/** A thin gold rule with a ruby gem in the middle, between sections. CHANGED (restyle): was lilac. */
+export function GemDivider({color = 'ruby'}: { color?: keyof typeof GEM_COLORS }) {
     return (
         <div aria-hidden="true" className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-lilac"/>
+            <span className="h-px flex-1 bg-gold"/>
             <Gem color={color} size={20}/>
-            <span className="h-px flex-1 bg-lilac"/>
+            <span className="h-px flex-1 bg-gold"/>
         </div>
     )
 }
@@ -133,7 +140,7 @@ export function Parchment({children, compact = false, className = '', as: Tag = 
     children: ReactNode, compact?: boolean, className?: string, as?: 'div' | 'section' | 'article',
 }) {
     return (
-        <Tag className={`rounded-3xl bg-parchment p-2.5 text-navy sm:p-4 ${className}`}>
+        <Tag className={`rounded-3xl bg-ivory p-2.5 text-navy sm:p-4 ${className}`}>
             {/* the crown and gem icons that sat in the four corners were removed, on every page */}
             <div className={`relative rounded-2xl border-2 border-navy outline outline-1 -outline-offset-[7px] outline-navy ${compact ? 'px-5 py-8 sm:px-8' : 'px-5 py-10 sm:px-10 sm:py-12 lg:px-14'}`}>
                 {children}
@@ -162,7 +169,7 @@ export function RoyalPage({children, width = 'max-w-6xl'}: { children: ReactNode
 const SEAL_EDGE = 'M112.2 54.6Q114.0 60.0 114.7 65.9Q115.4 71.8 110.6 76.1Q105.7 80.4 104.2 85.7Q102.6 91.0 99.1 95.3Q95.6 99.6 90.9 102.5Q86.2 105.4 81.8 109.5Q77.4 113.6 71.6 114.5Q65.8 115.4 60.1 114.3Q54.4 113.1 48.5 113.3Q42.6 113.5 38.2 109.5Q33.7 105.5 29.0 102.6Q24.3 99.6 20.8 95.3Q17.3 91.1 15.8 85.7Q14.4 80.3 9.6 76.0Q4.8 71.7 5.3 65.9Q5.7 60.0 8.5 54.8Q11.3 49.6 11.0 43.8Q10.7 38.0 14.2 33.7Q17.8 29.3 19.1 22.7Q20.5 16.1 25.6 12.8Q30.8 9.4 37.8 11.5Q44.9 13.5 49.7 10.4Q54.4 7.2 60.1 5.9Q65.8 4.6 70.9 7.7Q76.0 10.8 81.5 12.0Q87.1 13.1 91.6 16.5Q96.2 19.8 99.0 24.7Q101.8 29.6 107.1 33.1Q112.4 36.7 111.4 43.0Q110.4 49.3 112.2 54.6Z'
 const SEAL_CROWN = 'M44 52h32l-3.4-17-7.6 6.6L60 30l-5 11.6-7.6-6.6z'
 
-/** The gold wax seal artwork: an uneven melted edge, a pressed rim and an embossed crown with a pink jewel. */
+/** The gold wax seal artwork: an uneven melted edge, a pressed rim and an embossed crown with a ruby jewel. */
 function SealArt() {
     // gradient ids must be unique on the page, and the same on server and browser
     const id = useId().replace(/:/g, '')
@@ -185,14 +192,16 @@ function SealArt() {
             <path d={SEAL_CROWN} fill="#fff6d6" opacity="0.7" transform="translate(0.8 1)"/>
             <path d={SEAL_CROWN} fill="#8a6a12" opacity="0.85"/>
             <circle cx="60" cy="29" r="2.4" fill="#8a6a12"/><circle cx="44.6" cy="34" r="2" fill="#8a6a12"/><circle cx="75.4" cy="34" r="2" fill="#8a6a12"/>
-            <path d="M60 43l2.6 3-2.6 3.6-2.6-3.6z" fill="#FD6B6C" stroke="#6f540c" strokeWidth="0.8"/>
+            {/* CHANGED (restyle): ruby jewel (was watermelon pink) */}
+            <path d="M60 43l2.6 3-2.6 3.6-2.6-3.6z" fill="#9B111E" stroke="#6f540c" strokeWidth="0.8"/>
             <ellipse cx="44" cy="30" rx="10" ry="5" fill="#ffffff" opacity="0.18" transform="rotate(-30 44 30)"/>
         </svg>
     )
 }
 
 const sealClasses = 'group relative flex shrink-0 -rotate-6 items-center justify-center rounded-full drop-shadow-[0_10px_14px_rgba(3,17,54,0.35)] transition hover:-rotate-3 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 disabled:cursor-not-allowed disabled:opacity-60'
-const sealText = 'relative mt-5 block text-center font-bold uppercase leading-[1.15] tracking-[0.08em] text-navy [text-shadow:0_1px_0_#fff6d6]'
+// [font-size-adjust:none]: the seal's words keep their size so they still fit inside the circle (ADDED, restyle)
+const sealText = '[font-size-adjust:none] relative mt-5 block text-center font-bold uppercase leading-[1.15] tracking-[0.08em] text-navy [text-shadow:0_1px_0_#fff6d6]'
 const SEAL_SIZES = {small: 'h-[104px] w-[104px] text-[9px]', large: 'h-[150px] w-[150px] text-[11px]'}
 
 /**

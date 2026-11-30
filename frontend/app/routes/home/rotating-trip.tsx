@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {emphasis} from "~/components/royal";
 
 /**
- * The pink phrase in the landing headline, "Hear ye, hear ye: *the girls' trip*
+ * The ruby phrase in the landing headline, "Hear ye, hear ye: *the girls' trip*
  * is happening.", rotating through the kinds of trips TripsQueen plans.
  *
  * - Every phrase sits in the same spot, so the space is always the size of the
@@ -64,7 +64,7 @@ export function useRotatingTrip() {
     }
 }
 
-/** The rotating pink phrase; goes inside the <h1>. */
+/** The rotating ruby phrase; goes inside the <h1>. */
 export function RotatingTrip({index}: { index: number }) {
     return (
         <>

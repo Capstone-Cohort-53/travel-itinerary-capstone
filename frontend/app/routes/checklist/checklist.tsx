@@ -104,11 +104,11 @@ export default function Checklist({loaderData}: Route.ComponentProps) {
                 </header>
 
                 <div className="my-8">
-                    <GemDivider color="pink"/>
+                    <GemDivider color="ruby"/>
                 </div>
 
                 {message && (
-                    <p role="alert" className="mb-6 rounded-2xl border-[1.5px] border-royal-red bg-white p-4 font-medium text-royal-red">{message}</p>
+                    <p role="alert" className="mb-6 rounded-2xl border-[1.5px] border-ruby bg-white p-4 font-medium text-ruby">{message}</p>
                 )}
 
                 {/* phones: one list under the other. Wide screens: side by side */}
@@ -164,7 +164,7 @@ function ChecklistCard({shared, title, note, items, myProfileId, isOwner, placeh
                     <p className="mt-1 text-sm text-bay">{note}</p>
                 </div>
                 {items.length > 0 && (
-                    <span className={`${chip} shrink-0 whitespace-nowrap ${doneCount === items.length ? "bg-gold!" : ""}`}>
+                    <span className={`${chip} shrink-0 whitespace-nowrap ${doneCount === items.length ? "bg-gold! text-navy!" : ""}`}>
                         {doneCount} of {items.length} done
                     </span>
                 )}
@@ -200,7 +200,7 @@ function ChecklistRow({item, shared, canDelete}: { item: ChecklistItem, shared: 
 
     const checkboxId = `item-${item.id}`;
     return (
-        <li className="rounded-xl border-[1.5px] border-navy/20 bg-parchment px-3 py-2">
+        <li className="rounded-xl border-[1.5px] border-navy/20 bg-ivory px-3 py-2">
             <div className="flex items-center gap-3">
                 <input
                     type="checkbox"
@@ -225,7 +225,7 @@ function ChecklistRow({item, shared, canDelete}: { item: ChecklistItem, shared: 
                     <button
                         type="button"
                         onClick={() => fetcher.submit({intent: "delete", itemId: item.id}, {method: "post"})}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-bay hover:bg-royal-red/10 hover:text-royal-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-bay hover:bg-ruby/10 hover:text-ruby focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                     >
                         <span aria-hidden="true">×</span>
                         <span className="sr-only">Remove {item.name}</span>
@@ -260,7 +260,7 @@ function AddItemForm({shared, placeholder, suggestions}: { shared: boolean, plac
     const addSuggestion = (name: string) => fetcher.submit({intent: "add", shared: String(shared), name}, {method: "post"});
 
     return (
-        <div className="mt-auto flex flex-col gap-3 border-t-[1.5px] border-mist pt-4">
+        <div className="mt-auto flex flex-col gap-3 border-t-[1.5px] border-parchment pt-4">
             <form
                 noValidate
                 className="flex flex-col gap-2 sm:flex-row sm:items-start"
@@ -303,7 +303,7 @@ function AddItemForm({shared, placeholder, suggestions}: { shared: boolean, plac
                         {suggestions.map((suggestion) => (
                             <button key={suggestion} type="button" disabled={isAdding}
                                     onClick={() => addSuggestion(suggestion)}
-                                    className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy bg-white px-4 text-sm font-medium text-navy hover:bg-lilac/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-60">
+                                    className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-navy bg-white px-4 text-sm font-medium text-navy hover:bg-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:opacity-60">
                                 + {suggestion}
                             </button>
                         ))}

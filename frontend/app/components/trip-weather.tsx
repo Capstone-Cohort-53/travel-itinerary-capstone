@@ -35,7 +35,7 @@ export function TripWeatherCard({destination, startDate, endDate}: { destination
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="royal-forecast" className={eyebrow}>The Royal Forecast{destination ? ` · ${destination}` : ''}</h2>
                 {weather && (
-                    <p className="text-xs text-bay">
+                    <p className="text-sm text-bay">
                         {weather.kind === 'forecast'
                             ? 'Forecast from Open-Meteo'
                             : 'Too far out to forecast: this is the weather on these dates last year'}
@@ -56,12 +56,13 @@ export function TripWeatherCard({destination, startDate, endDate}: { destination
                 // one tile per day; scrolls sideways on phones instead of squeezing
                 <ul className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
                     {weather.days.map((day) => (
-                        <li key={day.date} className="min-w-[5.5rem] flex-1 rounded-xl border-[1.5px] border-navy bg-parchment px-3 py-2.5 text-center text-navy">
-                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-bay">
+                        <li key={day.date} className="min-w-[5.5rem] flex-1 rounded-xl border-[1.5px] border-navy bg-ivory px-3 py-2.5 text-center text-navy">
+                            {/* CHANGED (restyle): day label 12px and summary 14px (were 10px and 12px), since Jost reads smaller */}
+                            <p className="text-xs font-bold uppercase tracking-[0.14em] text-bay">
                                 {new Date(`${day.date}T00:00:00Z`).toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'})}
                             </p>
                             <p aria-hidden="true" className="mt-1 text-2xl leading-none">{day.emoji}</p>
-                            <p className="mt-1 text-xs text-bay">{day.summary}</p>
+                            <p className="mt-1 text-sm text-bay">{day.summary}</p>
                             <p className="mt-1 font-display text-lg font-extrabold leading-none">
                                 {day.high}°<span className="text-sm font-semibold text-bay"> / {day.low}°</span>
                             </p>

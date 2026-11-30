@@ -13,7 +13,7 @@ export function LoadError({message, onRetry, compact = false}: { message: string
     const isRetrying = revalidator.state !== 'idle'
 
     return (
-        <div role="alert" className={`rounded-xl border-[1.5px] border-royal-red bg-royal-red/5 text-royal-red ${compact ? 'p-3 text-xs' : 'p-4 text-sm'}`}>
+        <div role="alert" className={`rounded-xl border-[1.5px] border-ruby bg-ruby/5 text-ruby ${compact ? 'p-3 text-xs' : 'p-4 text-sm'}`}>
             <p className="font-medium">{message}</p>
             <button type="button"
                     onClick={() => (onRetry ? onRetry() : void revalidator.revalidate())}

@@ -4,34 +4,55 @@
 
 
 /*
- * TripsQueen · Royal Decree theme (the team's design canvas, "TripsQueen · Royal Decree (all screens)").
+ * TripsQueen · Royal Decree theme, following STYLE_GUIDE.md.
  * Each color below becomes Tailwind classes, e.g. --color-gold → bg-gold, text-gold, border-gold.
- * Orange is retired. Gold marks every call to action; lilac marks selected RSVPs and tags.
+ * CHANGED (restyle): the approved palette is navy, indigo (bay), gold and ruby, on ivory and parchment.
+ * Lilac, watermelon pink, peach and mist are retired.
+ * Contrast: white on navy, indigo and ruby; navy on gold, ivory and parchment. Never gold text on white or ivory.
  */
 @theme {
-    /* type: Playfair Display headlines, Montserrat for everything else, Pinyon Script for the signature */
-    --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+    /* type: Jost for everything functional (CHANGED from Montserrat), Playfair Display for readable headlines,
+       Pinyon Script only for the logo signature and large decorative titles (32px+, never all caps) */
+    --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Playfair Display", Georgia, serif;
     --font-script: "Pinyon Script", cursive;
 
-    /* the base */
-    --color-navy: #031136;        /* Elegant Blue: the page background, and text on parchment */
-    --color-bay: #434A90;         /* Blue Bay: panels and secondary text */
-    --color-parchment: #FFFAF7;   /* the framed cream pages */
-    /* accents */
-    --color-gold: #D4AF37;        /* Antique Gold: wax seals and main buttons */
+    /* the approved brand palette */
+    --color-navy: #031136;        /* Midnight Navy: primary. Navigation, headings, the page background */
+    --color-bay: #434A90;         /* Royal Indigo: secondary. Links, secondary buttons, subtitles (class name kept from before) */
+    --color-gold: #D4AF37;        /* Royal Gold: highlight. Primary actions, crowns, borders, seals */
     --color-gold-dark: #9C7F1F;   /* the gold button's pressed-edge shadow */
-    --color-royal-red: #B3262B;
-    --color-pink: #FD6B6C;        /* Watermelon Pink: big italic emphasis and ornaments (too light for small text on cream) */
-    --color-lilac: #C7A2CB;       /* Lilac Lily: selected RSVPs and tags */
-    --color-peach: #FFA678;       /* kept on Travelers & Invites */
-    --color-mist: #ECE6EA;        /* empty bars and quiet backgrounds */
+    --color-ruby: #9B111E;        /* Royal Ruby: accent. Jewels, emphasis, destructive actions (CHANGED: was royal-red #B3262B) */
+    --color-ruby-light: #F6C4C8;  /* ADDED: ruby tint for error text on navy panels, where dark ruby can't be read */
+
+    /* supporting neutrals */
+    --color-ivory: #FCF8F3;       /* Royal Ivory: cards and the framed pages (CHANGED: was "parchment" #FFFAF7) */
+    --color-parchment: #F0E6D2;   /* Soft Parchment: subtle sections, empty bars, quiet highlights (CHANGED: new value) */
+
+    /* ADDED: shared shadows and the metallic gold (seals, crowns and special accents only, never ordinary buttons) */
+    --shadow-card: 0 4px 16px rgba(3, 17, 54, .12);
+    --shadow-gold: 0 4px 16px rgba(212, 175, 55, .25);
+    --gradient-gold: linear-gradient(135deg, #B8860B 0%, #D4AF37 30%, #F8E7A1 50%, #D4AF37 70%, #B8860B 100%);
 
     /* the landing headline's rotating trip phrase rises into place (class animate-trip-in) */
     --animate-trip-in: trip-in 0.45s ease-out;
     @keyframes trip-in {
         from { opacity: 0; transform: translateY(0.25em); }
         to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+
+/* ADDED (restyle): Jost's lowercase letters are about 13% shorter than Montserrat's at the same size
+   (measured: x-height 0.46 vs 0.53 of the font size), so small text felt too small after the font swap.
+   font-size-adjust: 0.51 scales Jost up about 11% everywhere at once, so every page keeps the sizes it was designed with.
+   Playfair and Pinyon headlines keep their own size. */
+@layer base {
+    body {
+        font-size-adjust: 0.51;
+    }
+    .font-display, .font-script {
+        font-size-adjust: none;
     }
 }
 
@@ -53,4 +74,14 @@
     margin-right: 14px !important;
     margin-bottom: 4px !important;
     border-radius: 4px;
+}
+
+/* ADDED (restyle): people who ask their device for less motion get no animations or transitions */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

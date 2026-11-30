@@ -123,7 +123,7 @@ function groupByDay(activities: Activity[]): Day[] {
     return days;
 }
 
-/** The trip's name as a Playfair headline, its last word in italic watermelon pink like the design ("Weekend in *Santa Fe*"). */
+/** The trip's name as a Playfair headline, its last word in italic ruby ("Weekend in *Santa Fe*"). */
 function TripTitle({title}: { title: string }) {
     const words = title.trim().split(/\s+/);
     const last = words.pop() ?? "";
@@ -145,7 +145,7 @@ export default function TripItinerary(props: Route.ComponentProps) {
                 <Parchment compact>
                     <Link to="/my-trips" className={backLinkClass}>← My Trips</Link>
                     <p className={`${eyebrow} mt-2`}>The royal itinerary</p>
-                    <p role="alert" className="mt-4 rounded-2xl border-[1.5px] border-royal-red bg-royal-red/5 p-5 font-medium text-royal-red">{message}</p>
+                    <p role="alert" className="mt-4 rounded-2xl border-[1.5px] border-ruby bg-ruby/5 p-5 font-medium text-ruby">{message}</p>
                 </Parchment>
             </RoyalPage>
         );
@@ -224,7 +224,7 @@ export default function TripItinerary(props: Route.ComponentProps) {
                                 <AttendanceCard attendance={attendance}/>
                             ) : (
                                 // the travelers list didn't load: say so, instead of a card full of zeros
-                                <aside className="space-y-3 rounded-2xl border-[1.5px] border-navy bg-lilac/10 p-5">
+                                <aside className="space-y-3 rounded-2xl border-[1.5px] border-navy bg-parchment/50 p-5">
                                     <h2 className="font-display text-2xl font-extrabold text-navy">Royal Headcount</h2>
                                     <LoadError compact message="The headcount couldn't be loaded, so no numbers are shown."/>
                                 </aside>
@@ -235,14 +235,14 @@ export default function TripItinerary(props: Route.ComponentProps) {
                     {/* the itinerary, one section per day */}
                     <div className="order-2 min-w-0 space-y-8 lg:order-1">
                         {activitiesMessage && (
-                            <p role="alert" className="rounded-2xl border-[1.5px] border-royal-red bg-royal-red/5 p-5 font-medium text-royal-red">{activitiesMessage}</p>
+                            <p role="alert" className="rounded-2xl border-[1.5px] border-ruby bg-ruby/5 p-5 font-medium text-ruby">{activitiesMessage}</p>
                         )}
 
                         {days.map((day, index) => (
                             <section key={day.key} className="space-y-3">
                                 {/* the day's name beside a gem, with a thin rule running to the edge */}
                                 <h2 className="flex items-center gap-2.5 text-[13px] font-bold uppercase tracking-[0.22em] text-navy">
-                                    <Gem color={index % 2 === 0 ? "pink" : "lilac"} size={22}/>
+                                    <Gem color={index % 2 === 0 ? "ruby" : "gold"} size={22}/>
                                     <span>{day.label}</span>
                                     <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-navy"/>
                                 </h2>
@@ -268,16 +268,17 @@ export default function TripItinerary(props: Route.ComponentProps) {
 function AttendanceCard({attendance}: { attendance: Attendance }) {
     // bar: the segment's color; box: the matching tile, with text dark or light enough to read on it
     const segments = [
-        {label: "Going", group: attendance.going, bar: "bg-bay", box: "bg-bay text-white", showHeadcount: true},
-        {label: "Maybe", group: attendance.maybe, bar: "bg-lilac", box: "bg-lilac text-navy", showHeadcount: true},
-        {label: "Not going", group: attendance.notGoing, bar: "bg-pink", box: "bg-pink text-navy", showHeadcount: false},
-        {label: "No response", group: attendance.noResponse, bar: "bg-mist", box: "bg-mist text-navy", showHeadcount: false},
+        // CHANGED (restyle): gold, indigo, ruby and soft parchment, the same as the other attendance panels
+        {label: "Going", group: attendance.going, bar: "bg-gold", box: "bg-gold text-navy", showHeadcount: true},
+        {label: "Maybe", group: attendance.maybe, bar: "bg-bay", box: "bg-bay text-white", showHeadcount: true},
+        {label: "Not going", group: attendance.notGoing, bar: "bg-ruby", box: "bg-ruby text-white", showHeadcount: false},
+        {label: "No response", group: attendance.noResponse, bar: "bg-parchment", box: "bg-parchment text-navy", showHeadcount: false},
     ];
     const total = segments.reduce((sum, segment) => sum + segment.group.count, 0);
     const going = attendance.going;
 
     return (
-        <aside className="rounded-2xl border-[1.5px] border-navy bg-lilac/10 p-5">
+        <aside className="rounded-2xl border-[1.5px] border-navy bg-parchment/50 p-5">
             <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="font-display text-2xl font-extrabold text-navy">Royal Headcount</h2>
@@ -288,8 +289,8 @@ function AttendanceCard({attendance}: { attendance: Attendance }) {
                 {/* trip RSVPs, the same wording and count as the Travelers & Invites page */}
                 <p className="hidden text-sm text-bay lg:block">Trip RSVPs · {attendance.invited} invited</p>
 
-                {/* one bar split by how people answered; empty mist until there are RSVPs */}
-                <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-mist">
+                {/* one bar split by how people answered; empty parchment until there are RSVPs */}
+                <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-parchment">
                     {total > 0 && segments.map((segment) => (
                         <div
                             key={segment.label}
@@ -346,7 +347,7 @@ function ActivityCard({activity, detailsTo, editTo}: { activity: Activity; detai
         <article className="flex flex-col gap-1 rounded-2xl border-[1.5px] border-navy bg-white px-4 py-4 sm:flex-row sm:gap-5 sm:px-5">
             <div className="flex items-start justify-between gap-2 sm:block sm:w-20 sm:shrink-0">
                 {/* the time in Playfair italic, royal red so it stays readable at this size */}
-                <p className="pt-0.5 font-display text-lg font-semibold italic text-royal-red">
+                <p className="pt-0.5 font-display text-lg font-semibold italic text-ruby">
                     {start ?? "—"}
                     {end && (
                         <span className="sm:block sm:text-sm sm:font-medium">

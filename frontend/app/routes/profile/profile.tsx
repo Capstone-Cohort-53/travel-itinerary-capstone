@@ -133,7 +133,7 @@ export default function ProfilePage(props: Route.ComponentProps) {
         <RoyalPage width="max-w-5xl">
             <Parchment>
                 {profile === null
-                    ? <p role="alert" className="rounded-xl border-[1.5px] border-royal-red bg-royal-red/5 p-5 font-medium text-royal-red">
+                    ? <p role="alert" className="rounded-xl border-[1.5px] border-ruby bg-ruby/5 p-5 font-medium text-ruby">
                         {message ?? "Could not load your profile."}
                     </p>
                     : <div className="space-y-10">
@@ -172,7 +172,7 @@ function ProfileHero({profile}: { profile: Profile }) {
             <div className="relative mx-auto w-fit pt-5">
                 <Crown size={40} className="absolute left-1/2 top-0 z-10 -translate-x-1/2"/>
                 <img src={profile.image} alt={`${profile.name}'s profile photo`}
-                     className="h-40 w-40 rounded-2xl border-4 border-gold bg-lilac object-cover outline outline-[1.5px] outline-offset-2 outline-navy sm:h-48 sm:w-48"/>
+                     className="h-40 w-40 rounded-2xl border-4 border-gold bg-parchment object-cover outline outline-[1.5px] outline-offset-2 outline-navy sm:h-48 sm:w-48"/>
             </div>
         </section>
     );
@@ -181,8 +181,8 @@ function ProfileHero({profile}: { profile: Profile }) {
 // three plain cards, each with a gem and a small Blue Bay label
 function ProfileDetails({profile}: { profile: Profile }) {
     const details = [
-        {label: "Email", value: profile.email, gem: "pink" as const},
-        {label: "Cell number", value: profile.cellNumber ?? "No cell number yet", gem: "lilac" as const},
+        {label: "Email", value: profile.email, gem: "ruby" as const},
+        {label: "Cell number", value: profile.cellNumber ?? "No cell number yet", gem: "gold" as const},
         {label: "Member since", value: new Date(profile.createdAt).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"}), gem: "sapphire" as const},
     ];
 
@@ -246,7 +246,7 @@ function EditProfileForm({profile, cloudinary}: { profile: Profile; cloudinary: 
                 }}
             >
                 {serverErrors.map((error) => (
-                    <p key={String(error)} role="alert" className="text-sm font-medium text-royal-red">{String(error)}</p>
+                    <p key={String(error)} role="alert" className="text-sm font-medium text-ruby">{String(error)}</p>
                 ))}
 
                 {/*STEP 10: one form.Field per input*/}
@@ -376,7 +376,7 @@ function PhotoPicker({cloudinary, name, value, onUploaded, onUploadingChange}: {
             <span className={labelClass}>Profile photo</span>
             <div className="flex flex-wrap items-center gap-4">
                 <img src={value} alt="Your profile photo"
-                     className="h-20 w-20 rounded-2xl border-[3px] border-gold bg-lilac object-cover"/>
+                     className="h-20 w-20 rounded-2xl border-[3px] border-gold bg-parchment object-cover"/>
 
                 {/* the real file input is hidden; its label is styled as the button.
                     the gold focus ring shows on the label when the hidden input has keyboard focus */}
@@ -391,7 +391,7 @@ function PhotoPicker({cloudinary, name, value, onUploaded, onUploadingChange}: {
             {/* what the form actually submits: the uploaded photo's link */}
             <input type="hidden" name={name} value={value}/>
 
-            {error && <p id="photo-error" role="alert" className="mt-1 text-sm font-medium text-royal-red">{error}</p>}
+            {error && <p id="photo-error" role="alert" className="mt-1 text-sm font-medium text-ruby">{error}</p>}
             <p className="mt-1 text-xs text-bay">Pick a photo, then press Save changes.</p>
         </div>
     );

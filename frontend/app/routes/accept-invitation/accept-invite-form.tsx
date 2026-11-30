@@ -16,9 +16,9 @@ const goingOptions = [
     {value: 'no', label: 'No'},
 ] as const
 
-// each answer is a pill (44px tall); the chosen one turns lilac
-const radioPill = 'flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-navy bg-white px-5 text-sm font-bold text-navy transition hover:bg-navy/5 has-[:checked]:bg-lilac has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold has-[:focus-visible]:ring-offset-2'
-const fieldError = 'mt-1 text-sm font-medium text-royal-red'
+// each answer is a pill (44px tall); the chosen one turns indigo with white text (CHANGED: was lilac)
+const radioPill = 'flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-navy bg-white px-5 text-sm font-bold text-navy transition hover:bg-navy/5 has-[:checked]:bg-bay has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gold has-[:focus-visible]:ring-offset-2'
+const fieldError = 'mt-1 text-sm font-medium text-ruby'
 
 type AcceptInviteFormProps = { tripTitle: string, signedInName: string }
 
@@ -90,7 +90,7 @@ export function AcceptInviteForm(props: AcceptInviteFormProps) {
                         <div>
                             <label htmlFor={field.name} className={label}>Number of Adults (including you)</label>
                             <input id={field.name} name={field.name} type="number" min={1} max={100}
-                                   className={`${input} ${error ? 'border-royal-red' : ''}`}
+                                   className={`${input} ${error ? 'border-ruby' : ''}`}
                                    value={field.state.value}
                                    onBlur={field.handleBlur}
                                    onChange={(event) => field.handleChange(event.target.value)}
@@ -109,7 +109,7 @@ export function AcceptInviteForm(props: AcceptInviteFormProps) {
                         <div>
                             <label htmlFor={field.name} className={label}>Number of Children</label>
                             <input id={field.name} name={field.name} type="number" min={0} max={10}
-                                   className={`${input} ${error ? 'border-royal-red' : ''}`}
+                                   className={`${input} ${error ? 'border-ruby' : ''}`}
                                    value={field.state.value}
                                    onBlur={field.handleBlur}
                                    onChange={(event) => field.handleChange(event.target.value)}

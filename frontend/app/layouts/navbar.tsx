@@ -98,7 +98,7 @@ export default function Nav (props : Route.ComponentProps) {
                         {/* phones: round menu button, lilac-outlined like Log out */}
                         {isLoggedIn && (
                             <button type="button"
-                                    className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-lilac text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold md:hidden"
+                                    className="flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-gold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold md:hidden"
                                     aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
                                     aria-expanded={isMenuOpen}
                                     aria-controls="mobile-menu"

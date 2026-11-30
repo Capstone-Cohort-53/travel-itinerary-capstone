@@ -112,7 +112,7 @@ export function PlaceSearchInput({value, onChange, onPick, near, destination, on
 
             {showList && (
                 <ul id={listId} role="listbox" aria-label="Suggested places"
-                    className="absolute z-[1000] mt-1 max-h-72 w-full overflow-auto rounded-xl border-[1.5px] border-navy bg-parchment py-1 shadow-[4px_4px_0_var(--color-lilac)]">
+                    className="absolute z-[1000] mt-1 max-h-72 w-full overflow-auto rounded-xl border-[1.5px] border-navy bg-ivory py-1 shadow-[4px_4px_0_var(--color-gold)]">
                     {suggestions.map((place, index) => (
                         <li key={place.id}
                             id={`${listId}-${index}`}
@@ -124,12 +124,12 @@ export function PlaceSearchInput({value, onChange, onPick, near, destination, on
                                 pick(place)
                             }}
                             onMouseEnter={() => setActiveIndex(index)}
-                            className={`flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2.5 ${index === activeIndex ? 'bg-lilac/40' : ''}`}>
-                            {/* a small map pin: pink with a navy outline */}
-                            <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="#FD6B6C" stroke="#031136"
+                            className={`flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2.5 ${index === activeIndex ? 'bg-parchment' : ''}`}>
+                            {/* a small map pin: ruby with a navy outline */}
+                            <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="#9B111E" stroke="#031136"
                                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>
-                                <circle cx="12" cy="10" r="2.5" fill="#FFFAF7"/>
+                                <circle cx="12" cy="10" r="2.5" fill="#FCF8F3"/>
                             </svg>
                             <span className="min-w-0">
                                 <span className="block truncate text-sm font-bold text-navy">{place.name}</span>
@@ -138,7 +138,7 @@ export function PlaceSearchInput({value, onChange, onPick, near, destination, on
                         </li>
                     ))}
                     {/* Photon's data comes from OpenStreetMap, which asks for this credit */}
-                    <li role="presentation" className="border-t border-lilac px-3 pt-1.5 pb-1 text-[11px] text-bay">
+                    <li role="presentation" className="border-t border-gold/60 px-3 pt-1.5 pb-1 text-[11px] text-bay">
                         Suggestions by Photon · © OpenStreetMap contributors
                     </li>
                 </ul>

@@ -32,7 +32,7 @@ const PHOTOS: AlbumPhoto[] = [
 function ArrowButton({direction, onClick, className = ''}: { direction: 'previous' | 'next', onClick: () => void, className?: string }) {
     return (
         <button type="button" onClick={onClick} aria-label={direction === 'previous' ? 'Previous photos' : 'Next photos'}
-                className={`${className} h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-navy shadow-[0_4px_0_var(--color-gold-dark)] transition hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-parchment sm:h-12 sm:w-12`}>
+                className={`${className} h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold text-navy shadow-[0_4px_0_var(--color-gold-dark)] transition hover:brightness-105 active:translate-y-[2px] active:shadow-[0_2px_0_var(--color-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:h-12 sm:w-12`}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d={direction === 'previous' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}/>
             </svg>
@@ -51,9 +51,9 @@ export function RoyalAlbum() {
     return (
         <section aria-label="From the Royal Album: trip photos" className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-royal-red">From the Royal Album</h2>
-                <span aria-hidden="true" className="h-px flex-1 bg-lilac"/>
-                <Gem color="pink" size={18}/>
+                <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-ruby">From the Royal Album</h2>
+                <span aria-hidden="true" className="h-px flex-1 bg-gold"/>
+                <Gem color="ruby" size={18}/>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3.5">
@@ -67,7 +67,7 @@ export function RoyalAlbum() {
                                 <img src={photo.src} alt={photo.alt} width={640} height={640} loading="lazy"
                                      className="h-full w-full object-cover"/>
                                 <figcaption className="absolute inset-x-2 bottom-3 flex justify-center">
-                                    <span className="rounded-full bg-parchment/95 px-3 py-1.5 text-center text-xs font-semibold text-navy">
+                                    <span className="rounded-full bg-ivory/95 px-3 py-1.5 text-center text-xs font-semibold text-navy">
                                         {photo.caption}
                                     </span>
                                 </figcaption>
@@ -87,7 +87,7 @@ export function RoyalAlbum() {
                             aria-label={`Show photos starting with ${photo.caption}`}
                             aria-pressed={index === start}
                             className="flex h-6 items-center justify-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-full">
-                        <span aria-hidden="true" className={`block h-2.5 rounded-full transition-all ${index === start ? 'w-[26px] bg-gold' : 'w-2.5 bg-lilac'}`}/>
+                        <span aria-hidden="true" className={`block h-2.5 rounded-full transition-all ${index === start ? 'w-[26px] bg-gold' : 'w-2.5 bg-bay/40'}`}/>
                     </button>
                 ))}
                 <ArrowButton direction="next" onClick={() => step(1)} className="ml-2 flex sm:hidden"/>

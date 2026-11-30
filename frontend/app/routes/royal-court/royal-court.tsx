@@ -155,7 +155,7 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                 <Parchment compact>
                     <Link to="/my-trips" className={backLinkClass}>← My Trips</Link>
                     <p className={`${eyebrow} mt-2`}>The Royal Court</p>
-                    <p role="alert" className="mt-4 rounded-2xl border-[1.5px] border-royal-red bg-royal-red/5 p-5 font-medium text-royal-red">{message}</p>
+                    <p role="alert" className="mt-4 rounded-2xl border-[1.5px] border-ruby bg-ruby/5 p-5 font-medium text-ruby">{message}</p>
                 </Parchment>
             </RoyalPage>
         );
@@ -192,7 +192,7 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                         </h2>
 
                         {proposalsMessage && (
-                            <p role="alert" className="rounded-2xl border-[1.5px] border-royal-red bg-royal-red/5 p-5 font-medium text-royal-red">{proposalsMessage}</p>
+                            <p role="alert" className="rounded-2xl border-[1.5px] border-ruby bg-ruby/5 p-5 font-medium text-ruby">{proposalsMessage}</p>
                         )}
 
                         {open.length === 0 && !proposalsMessage && (
@@ -212,7 +212,7 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                         {crowned.length > 0 && (
                             <div className="space-y-3 pt-4">
                                 <h2 className="flex items-center gap-2.5 text-[13px] font-bold uppercase tracking-[0.22em] text-navy">
-                                    <Gem color="lilac" size={22}/>
+                                    <Gem color="gold" size={22}/>
                                     <span>Crowned</span>
                                     <span aria-hidden="true" className="h-px min-w-6 flex-1 bg-navy"/>
                                 </h2>
@@ -263,7 +263,7 @@ function ProposalCard({proposal, isLeader, canRemove, canCrown}: { proposal: Pro
                     <button type="submit" name="intent" value={optimisticVote ? 'unvote' : 'vote'}
                             aria-pressed={optimisticVote}
                             aria-label={`${optimisticVote ? 'Remove your vote for' : 'Vote for'} ${proposal.name}. ${optimisticCount} ${optimisticCount === 1 ? 'vote' : 'votes'}.`}
-                            className={`flex h-16 w-14 flex-col items-center justify-center rounded-xl border-[1.5px] border-navy text-navy transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 ${optimisticVote ? 'bg-gold shadow-[0_3px_0_var(--color-gold-dark)]' : 'bg-parchment hover:bg-gold/30'}`}>
+                            className={`flex h-16 w-14 flex-col items-center justify-center rounded-xl border-[1.5px] border-navy text-navy transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 ${optimisticVote ? 'bg-gold shadow-[0_3px_0_var(--color-gold-dark)]' : 'bg-ivory hover:bg-gold/30'}`}>
                         <span aria-hidden="true" className="text-lg leading-none">{optimisticVote ? '♛' : '♔'}</span>
                         <span className="mt-1 font-display text-xl font-extrabold leading-none">{optimisticCount}</span>
                     </button>
@@ -292,7 +292,7 @@ function ProposalCard({proposal, isLeader, canRemove, canCrown}: { proposal: Pro
                             )}
                             {canRemove && (
                                 <button type="submit" name="intent" value="remove" disabled={fetcher.state !== 'idle'}
-                                        className={`${outlineButton} !min-h-10 !border-royal-red !px-4 !py-2 !text-xs !text-royal-red`}>
+                                        className={`${outlineButton} !min-h-10 !border-ruby !px-4 !py-2 !text-xs !text-ruby`}>
                                     {busyIntent === 'remove' ? 'Removing…' : 'Remove'}
                                 </button>
                             )}
@@ -308,7 +308,8 @@ function ProposalCard({proposal, isLeader, canRemove, canCrown}: { proposal: Pro
 const emptyForm = {name: '', location: '', address: '', description: '', lat: '', lng: ''};
 
 // the same label and field styles as "Summon thy girls" (routes/travel-itinerary/invite-form.tsx)
-const labelOnNavy = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-lilac'
+// CHANGED (restyle): gold labels on navy (was lilac)
+const labelOnNavy = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-gold'
 const inputOnNavy = 'block w-full min-w-0 rounded-xl border-[1.5px] border-white bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-[#6b6f8f] focus:outline-none focus:ring-2 focus:ring-gold'
 
 /** "Propose an idea": a short form, plus "Need ideas?" from Wikivoyage to fill it in. */
@@ -349,17 +350,17 @@ function ProposeForm({destination}: { destination: string | null }) {
     return (
         <>
             {/* the Royal Decree form look, matching "Summon thy girls" on Travelers & Invites:
-                a navy panel with a thin lilac inner frame, a white crown, lilac labels and white fields
+                a navy panel with a thin gold inner frame, a white crown, gold labels and white fields
                 (was the old indigo card with sunset stripes, from before the TripsQueen rebrand) */}
             <section aria-labelledby="propose-title" className="rounded-[20px] bg-navy p-1.5 text-white">
-                <fetcher.Form method="post" className="space-y-4 rounded-2xl border border-lilac p-5" noValidate>
+                <fetcher.Form method="post" className="space-y-4 rounded-2xl border border-gold/70 p-5" noValidate>
                     <input type="hidden" name="intent" value="propose"/>
                     <input type="hidden" name="lat" value={values.lat}/>
                     <input type="hidden" name="lng" value={values.lng}/>
                     <div className="flex items-center gap-3">
                         <Crown size={30} outline="#ffffff"/>
                         <div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-lilac">Address the court</p>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Address the court</p>
                             <h2 id="propose-title" className="font-display text-2xl font-bold italic text-white">Propose an idea</h2>
                         </div>
                     </div>
