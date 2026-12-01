@@ -138,6 +138,17 @@ export async function putTripInvite(tripId: string, inviteId: string, body: Trip
     }, signedInUser)
 }
 
+/**
+ * ADDED (text invite): the invite link and a ready-to-send text message for ONE pending invite.
+ * Owner only. The roster never carries the invite's secret token, so the API builds the link on demand.
+ */
+export const InviteLinkSchema = z.object({inviteLink: z.url(), message: z.string()})
+export type InviteLink = z.infer<typeof InviteLinkSchema>
+
+export async function getTripInviteLink(tripId: string, inviteId: string, signedInUser: SignedInUser): Promise<Status> {
+    return getRequest(`/trip/${tripId}/invite/${inviteId}/link`, signedInUser)
+}
+
 /** Removes a traveler: deletes their invite and, if they accepted, their spot on the trip (trip owner only). */
 export async function deleteTripInvite(tripId: string, inviteId: string, signedInUser: SignedInUser): Promise<Status> {
     return deleteRequest(`/trip/${tripId}/invite/${inviteId}`, signedInUser)

@@ -6,7 +6,8 @@ import {
     getTripInviteByIdController,
     deleteTripInviteController,
     declineTripInviteController, getTripInvitesKitchenSinkController,
-    putTripInviteController
+    putTripInviteController,
+    getTripInviteLinkController
 } from "./trip-invite.controller.ts"
 import { isLoggedInController } from "../../utils/controllers/is-logged-in.controller.ts"
 
@@ -20,6 +21,10 @@ tripInviteRouter.route('/')
 
 tripInviteRouter.route('/kitchen-sink')
     .get(isLoggedInController, getTripInvitesKitchenSinkController)
+
+// ADDED (text invite): owner-only, hands back one pending invite's link and text message
+tripInviteRouter.route('/:inviteId/link')
+    .get(isLoggedInController, getTripInviteLinkController)
 
 tripInviteRouter.route('/:inviteId')
     .delete(isLoggedInController, deleteTripInviteController)
