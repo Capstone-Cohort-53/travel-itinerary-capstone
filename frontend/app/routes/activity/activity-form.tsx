@@ -10,6 +10,8 @@ import {PlaceSearchInput} from "~/routes/activity/place-search-input";
 import {NeedIdeas} from "~/routes/activity/need-ideas";
 import type {TripIdea} from "~/utils/trip-ideas";
 import {card, chip, eyebrow, GemDivider, headline, label, Parchment, RoyalPage, WaxSealButton} from "~/components/royal";
+// ADDED: the royal calendar in the side panel
+import {RoyalCalendar} from "~/components/royal-calendar";
 
 /**
  * The activity form the Add and Edit pages share. TanStack Form validates with
@@ -196,9 +198,11 @@ type ActivityFormPageProps = {
     searchNear: Coordinates | null,
     /** show "Need ideas?" above the form (the Add page, not Edit) */
     showIdeas?: boolean,
+    /** ADDED: days that already have other activities, for the calendar's gems: "2027-03-12" -> 2 */
+    activityDays?: Record<string, number>,
 }
 
-export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, intro, submitLabel, footer, searchNear, showIdeas = false}: ActivityFormPageProps) {
+export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, intro, submitLabel, footer, searchNear, showIdeas = false, activityDays = {}}: ActivityFormPageProps) {
     const fetcher = useFetcher<FormActionResponse>()
     const isSaving = fetcher.state !== 'idle'
 
@@ -550,6 +554,20 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                             <p className="mt-1.5 text-sm text-navy">{tripDates} · {trip.destination}</p>
                             <p className={`mt-3 ${chip}`}>Your role: Organizer</p>
                         </div>
+
+                        {/* ADDED: the trip's days in gold, days that already have activities with a gem,
+                            and the date picked in the Date box circled. For looking only: it doesn't change the form */}
+                        <form.Subscribe selector={(state) => (state.values.startDatetime || state.values.endDatetime).slice(0, 10)}>
+                            {(pickedDate) => (
+                                <RoyalCalendar
+                                    startMonth={(pickedDate || tripStart).slice(0, 7)}
+                                    ranges={[{start: tripStart, end: tripEnd, label: trip.title, tone: 'gold'}]}
+                                    markedDays={activityDays}
+                                    selected={pickedDate || undefined}
+                                    legend={{gold: 'Trip days'}}
+                                />
+                            )}
+                        </form.Subscribe>
 
                         <div className="rounded-2xl border-[1.5px] border-navy bg-parchment/50 p-5">
                             <h2 className={articleEyebrowClass}>As it shall appear</h2>

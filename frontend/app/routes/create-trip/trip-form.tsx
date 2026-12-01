@@ -6,6 +6,8 @@ import {FieldError} from "~/components/FieldError";
 import {StatusMessage} from "~/components/StatusMessage";
 import type {handleTripForm} from "~/routes/create-trip/trip-form.server";
 import {eyebrow, GemDivider, headline, input, label, Parchment, RoyalPage, WaxSealButton} from "~/components/royal";
+// ADDED: the royal calendar beside the form
+import {type CalendarRange, RoyalCalendar} from "~/components/royal-calendar";
 
 // The trip form shared by Create Trip and Edit Trip: the same fields, checks and look on both pages.
 // This file runs in the browser; the action's half (handleTripForm) is in trip-form.server.ts.
@@ -38,9 +40,14 @@ type TripFormPageProps = {
     backLabel: string;
     // shown beside the form on wide screens, under it on phones
     aside?: ReactNode;
+    // ADDED: the user's other trips, shown on the calendar in indigo. When set, the calendar appears in the side column
+    // and the dates being typed light up in gold as they're picked
+    calendarTrips?: CalendarRange[];
+    // ADDED: the month the calendar opens on before any start date is picked, "YYYY-MM"
+    calendarMonth?: string;
 };
 
-export function TripFormPage({eyebrowText, heading, intro, defaultValues, submitLabel, backTo, backLabel, aside}: TripFormPageProps) {
+export function TripFormPage({eyebrowText, heading, intro, defaultValues, submitLabel, backTo, backLabel, aside, calendarTrips, calendarMonth}: TripFormPageProps) {
     //STEP 9: create the form and merge in the action's result
     const actionData = useActionData<typeof handleTripForm>();
     // the action returns one of two shapes: tell them apart by a key only one has
@@ -63,8 +70,11 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
     const [editedSince, setEditedSince] = useState<typeof actionData>();
     const visibleResponse = editedSince === actionData ? undefined : response;
 
+    // ADDED: a side column when there's an aside or a calendar to show
+    const hasSide = Boolean(aside) || calendarTrips !== undefined;
+
     return (
-        <RoyalPage width={aside ? "max-w-5xl" : "max-w-3xl"}>
+        <RoyalPage width={hasSide ? "max-w-5xl" : "max-w-3xl"}>
             <Parchment>
                 <Link
                     to={backTo}
@@ -84,7 +94,8 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                     <GemDivider color="ruby"/>
                 </div>
 
-                <div className={`grid gap-8 lg:items-start ${aside ? "lg:grid-cols-[1fr_15rem]" : ""}`}>
+                {/* CHANGED: the side column is 18rem (was 15rem) so the calendar's days fit */}
+                <div className={`grid gap-8 lg:items-start ${hasSide ? "lg:grid-cols-[minmax(0,1fr)_18rem]" : ""}`}>
                 <Form
                     method="post"
                     noValidate
@@ -232,7 +243,29 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                     <StatusMessage actionData={visibleResponse}/>
                 </Form>
 
-                {aside && <aside className="space-y-4">{aside}</aside>}
+                {hasSide && (
+                    <aside className="min-w-0 space-y-4">
+                        {/* ADDED: the calendar follows the date boxes: this trip in gold as it's picked, other trips in indigo */}
+                        {calendarTrips !== undefined && (
+                            <form.Subscribe selector={(formState) => [formState.values.startDate, formState.values.endDate, formState.values.title] as const}>
+                                {([startDate, endDate, title]) => {
+                                    const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+                                    const thisTrip: CalendarRange[] = isDate(startDate)
+                                        ? [{start: startDate, end: isDate(endDate) && endDate >= startDate ? endDate : startDate, label: title.trim() || "This trip", tone: "gold"}]
+                                        : [];
+                                    return (
+                                        <RoyalCalendar
+                                            startMonth={isDate(startDate) ? startDate.slice(0, 7) : (calendarMonth ?? new Date().toISOString().slice(0, 7))}
+                                            ranges={[...thisTrip, ...calendarTrips]}
+                                            legend={{gold: "This trip", indigo: "Your other trips"}}
+                                        />
+                                    );
+                                }}
+                            </form.Subscribe>
+                        )}
+                        {aside}
+                    </aside>
+                )}
                 </div>
             </Parchment>
         </RoyalPage>
