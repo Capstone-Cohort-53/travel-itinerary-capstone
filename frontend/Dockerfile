@@ -12,6 +12,9 @@ FROM node:24-alpine AS build-env
 COPY . /app/
 COPY --from=development-dependencies-env /app/node_modules /app/node_modules
 WORKDIR /app
+# ADDED: the public domain, passed in by docker-compose, so react-router.config.ts can read it during the build
+ARG DOMAIN
+ENV DOMAIN=$DOMAIN
 RUN npm run build
 
 FROM node:24-alpine
