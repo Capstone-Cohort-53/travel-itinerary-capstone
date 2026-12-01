@@ -14,7 +14,7 @@ import "./app.css";
 export const links: Route.LinksFunction = () => [
   // the TripsQueen crown in the browser tab (the PNG for browsers without SVG icons), and on phone home screens
   { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-  { rel: "icon", type: "image/png", href: "/favicon.png" },
+  // CHANGED: favicon.png (the old crown) is no longer linked, so browsers use favicon.svg, the crown-compass logo
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
@@ -24,8 +24,8 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    // TripsQueen type: Playfair Display headlines, Jost for everything else (CHANGED from Montserrat, per STYLE_GUIDE.md), Pinyon Script for the signature
-    href: "https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&family=Pinyon+Script&display=swap",
+    // TripsQueen type: Playfair Display headlines, Jost for everything else (CHANGED from Montserrat, per STYLE_GUIDE.md), Pinyon Script for the signature, Great Vibes for the words on the wax seals
+    href: "https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700;1,800&family=Pinyon+Script&family=Great+Vibes&display=swap",
   },
 ];
 
@@ -74,7 +74,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
       <main className="min-h-screen bg-navy px-3 py-10 sm:px-8">
         <div className="mx-auto max-w-3xl rounded-3xl bg-ivory p-2.5 text-navy sm:p-4">
-          <div className="rounded-2xl border-2 border-navy px-6 py-10 sm:px-10">
+          <div className="rounded-2xl px-6 py-10 sm:px-10">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-bay">Alas, Your Majesty</p>
             <h1 className="mt-2 font-display text-4xl font-extrabold sm:text-5xl">{message}</h1>
             <p className="mt-3 text-bay">{details}</p>

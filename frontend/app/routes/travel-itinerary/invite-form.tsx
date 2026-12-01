@@ -8,7 +8,7 @@ import {Crown} from "~/components/royal";
 
 const defaultValues: TripInviteForm = {name: '', email: '', cellNumber: '', expiresAt: ''}
 
-// the design's "Summon thy girls" panel: navy, with gold labels and white fields (CHANGED: labels were lilac)
+// the design's "Summon Your Travelers" panel: navy, with gold labels and white fields (CHANGED: labels were lilac)
 const labelOnNavy = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-gold'
 const inputOnNavy = 'block w-full min-w-0 rounded-xl border-[1.5px] bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-[#6b6f8f] focus:outline-none focus:ring-2 focus:ring-gold'
 // errors on navy: a light ruby tint reads well on the dark panel (CHANGED: was watermelon pink)
@@ -58,7 +58,7 @@ export function InviteForm() {
                     <Crown size={30} outline="#ffffff"/>
                     <div>
                         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Invite a traveler</p>
-                        <h2 className="font-display text-2xl font-bold italic text-white">Summon Thy Travelers</h2>
+                        <h2 className="font-display text-2xl font-bold italic text-white">Summon Your Travelers</h2>
                     </div>
                 </div>
 

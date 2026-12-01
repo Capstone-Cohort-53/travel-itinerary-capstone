@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router";
 import type { Route } from "./+types/not-found";
-import { Crown, Gem, GemDivider, Parchment, RoyalPage, emphasis, eyebrow, goldButton, headline } from "~/components/royal";
+import { Crown, GemDivider, Parchment, RoyalPage, emphasis, eyebrow, goldButton, headline } from "~/components/royal";
 
 export function meta({}: Route.MetaArgs) {
     return [{ title: "404 - Page Not Found | TripsQueen" }];
@@ -16,11 +16,7 @@ export default function NotFound() {
         <RoyalPage width="max-w-3xl">
             <Parchment>
                 <div className="flex flex-col items-center gap-6 text-center">
-                    <div aria-hidden="true" className="flex items-end gap-3">
-                        <Gem color="gold" size={24} />
-                        <Crown size={40} />
-                        <Gem color="sapphire" size={24} />
-                    </div>
+                    <Crown size={104}/>
 
                     <p className={eyebrow}>404 · Alas, Your Majesty</p>
 

@@ -186,8 +186,10 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                     {invited.map((trip, index) => (
                                         <li key={trip.id}>
                                             <Link to={`/trip-itinerary/${trip.id}`}
-                                                  className={`${rowClasses} justify-between py-3 pl-4 pr-3`}>
-                                                <span className="min-w-0">
+                                                  // the column is narrow, so the pill goes under the title instead of beside it:
+                                                  // beside it, the pill (which can't wrap) left the title one word per line
+                                                  className={`${rowClasses} flex-col !items-start gap-2 py-3 pl-4 pr-3`}>
+                                                <span className="min-w-0 w-full">
                                                     <span className="block break-words font-display text-xl font-semibold">{trip.title}</span>
                                                     {/* ADDED: days left until the trip */}
                                                     {!trip.ended && (
@@ -197,9 +199,8 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
                                                     )}
                                                 </span>
                                                 {trip.ownerName && (
-                                                    <span className={`${chip} shrink-0 whitespace-nowrap ${pillColors[index % pillColors.length]}`}>
-                                                        <span className="lg:hidden">By</span>
-                                                        <span className="hidden lg:inline">Summoned by</span>&nbsp;{trip.ownerName}
+                                                    <span className={`${chip} max-w-full ${pillColors[index % pillColors.length]}`}>
+                                                        Summoned by&nbsp;{trip.ownerName}
                                                     </span>
                                                 )}
                                             </Link>

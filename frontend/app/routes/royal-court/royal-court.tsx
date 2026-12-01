@@ -324,7 +324,7 @@ function ProposalCard({proposal, isLeader, canRemove, canCrown}: { proposal: Pro
 
 const emptyForm = {name: '', location: '', address: '', description: '', lat: '', lng: ''};
 
-// the same label and field styles as "Summon thy girls" (routes/travel-itinerary/invite-form.tsx)
+// the same label and field styles as "Summon Your Travelers" (routes/travel-itinerary/invite-form.tsx)
 // CHANGED (restyle): gold labels on navy (was lilac)
 const labelOnNavy = 'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.16em] text-gold'
 const inputOnNavy = 'block w-full min-w-0 rounded-xl border-[1.5px] border-white bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-[#6b6f8f] focus:outline-none focus:ring-2 focus:ring-gold'
@@ -366,7 +366,7 @@ function ProposeForm({destination}: { destination: string | null }) {
 
     return (
         <>
-            {/* the Royal Decree form look, matching "Summon thy girls" on Travelers & Invites:
+            {/* the Royal Decree form look, matching "Summon Your Travelers" on Travelers & Invites:
                 a navy panel with a thin gold inner frame, a white crown, gold labels and white fields
                 (was the old indigo card with sunset stripes, from before the TripsQueen rebrand) */}
             <section aria-labelledby="propose-title" className="rounded-[20px] bg-navy p-1.5 text-white">
