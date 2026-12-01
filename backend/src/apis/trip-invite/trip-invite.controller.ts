@@ -381,6 +381,60 @@ export async function putTripInviteController (request: Request, response: Respo
 }
 
 /**
+ * GET /apis/trip/:tripId/invite/:inviteId/link
+ * ADDED (text invite): gives the trip owner the invite link plus a ready-to-send text message for
+ * ONE pending invite, so the frontend can open the phone's Messages app. The roster endpoints
+ * never include the token (it is the invite's secret), so the link is only built here, on demand,
+ * after checking that the signed-in user owns the trip.
+ */
+export async function getTripInviteLinkController (request: Request, response: Response): Promise<void> {
+    try {
+        // 1. validate both ids from the URL
+        const paramsResult = z.object({ tripId: z.uuidv7(), inviteId: z.uuidv7() }).safeParse(request.params)
+        if (!paramsResult.success) {
+            sendZodError(request, response, paramsResult.error)
+            return
+        }
+        const { tripId, inviteId } = paramsResult.data
+
+        // 2. the trip must exist and belong to the signed-in user
+        const trip = await selectTripById(tripId)
+        if (trip === null) {
+            sendError(request, response, 404, 'Trip not found.')
+            return
+        }
+        if (trip.ownerId !== request.session.profile?.id) {
+            sendError(request, response, 403, 'Only the trip owner can text invitations.')
+            return
+        }
+
+        // 3. the invite must exist AND belong to this trip (an owner can't read another trip's link)
+        const invite = await selectTripInviteById(inviteId)
+        if (invite === null || invite.tripId !== tripId) {
+            sendError(request, response, 404, 'Invitation not found.')
+            return
+        }
+
+        // 4. only a pending invite that has not run out is worth texting
+        if (invite.status !== 'pending' || (invite.expiresAt !== null && invite.expiresAt < new Date())) {
+            sendError(request, response, 409, 'Only pending invitations that have not expired can be texted.')
+            return
+        }
+
+        // 5. same link the email uses: PUBLIC_URL + /accept-invitation/:token
+        const publicUrl: string = (process.env.PUBLIC_URL ?? 'http://localhost:5173').replace(/\/+$/, '')
+        const inviteLink: string = `${publicUrl}/accept-invitation/${invite.token}`
+        const organizerName = request.session.profile?.name ?? 'Your host'
+        const message = `Hi ${invite.name}! ${organizerName} invited you to ${trip.title} in ${trip.destination} on TripsQueen. Reply to the invitation here: ${inviteLink}`
+
+        response.status(200).json({ inviteLink, message })
+    } catch (error: unknown) {
+        console.error(error)
+        sendServerError(request, response)
+    }
+}
+
+/**
  * Builds and sends the trip-invitation email via Resend. The returned promise
  * rejects on any failure (missing API key, or Resend refusing the message),
  * so callers should handle errors with `.catch()` or a try/catch.

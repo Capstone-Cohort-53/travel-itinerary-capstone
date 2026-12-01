@@ -9,6 +9,8 @@ import {getTripByTripId} from "~/utils/models/trip.model";
 import {
     deleteTripInvite,
     getTripInviteKitchenSink,
+    getTripInviteLink,
+    InviteLinkSchema,
     postTripInvite,
     putTripInvite,
     TripInviteEditFormSchema,
@@ -95,6 +97,20 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
             return {success: false, status}
         }
         return {success: true, status: {...status, message: 'Traveler updated!'}}
+    }
+
+    // ADDED (text invite): fetch the link + message for one pending invite so the browser can open the Messages app
+    if (formData.intent === 'text-invite') {
+        const status = await getTripInviteLink(params.id, String(formData.inviteId), signedInUser)
+        if (status.status !== 200) {
+            return {success: false, status}
+        }
+        // check the shape before handing it to the browser
+        const link = InviteLinkSchema.safeParse(status.data)
+        if (!link.success) {
+            return {success: false, status: {status: 500, data: null, message: "Couldn't prepare the text. Please try again."}}
+        }
+        return {success: true, status: {...status, data: link.data}}
     }
 
     // roster Remove button: delete the invite (and their spot on the trip, if they accepted)
@@ -213,6 +229,13 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
                     <Crown size={24}/>
                     <h2 className="font-display text-2xl font-bold italic text-navy">The Royal Court</h2>
                 </div>
+                {/* ADDED (text invite): shown once, only when at least one Text invite button is on the page,
+                    so owners on a computer know why the button may do nothing there */}
+                {isOwner && travelers.some((t) => t.invite.status === 'pending' && t.invite.cellNumber) && (
+                    <p className="-mt-2 px-4 pb-4 text-xs text-bay sm:px-5">
+                        Text invite only works if you are viewing this site on mobile. On a computer, use Copy link instead.
+                    </p>
+                )}
 
                 {/* phones and small tablets: stacked rows */}
                 {/* the travelers list didn't load: say so, instead of "No travelers summoned yet" */}

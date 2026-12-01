@@ -3,6 +3,7 @@ import {useFetcher} from "react-router";
 import {TableCell, TableRow} from "flowbite-react";
 import type {TripTraveler} from "~/utils/models/trip-invite.model";
 import type {FormActionResponse} from "~/utils/interfaces/FormActionResponse";
+import type {InviteLink} from "~/utils/models/trip-invite.model";
 
 // invite status -> badge colors. CHANGED (restyle): indigo accepted, gold pending, ruby declined,
 // soft parchment expired (was lilac, peach, royal red and mist). The status word is always shown too
@@ -37,6 +38,8 @@ const smallDangerSolid = `${smallButton} border-ruby bg-ruby text-white hover:br
  * What one roster row can do for the trip owner:
  * - Edit: only pending invites (accepted travelers' details come from their own profile)
  * - Remove: anyone except the owner themselves
+ * - Text invite (ADDED): pending invites that have a cell number; opens the phone's Messages app
+ * - Copy link (ADDED): any pending invite; copies the invite link, for computers or any other app
  * Both post to the travel-itinerary action, which calls the API.
  */
 function useRosterActions(traveler: TripTraveler, isOwner: boolean) {
@@ -50,6 +53,37 @@ function useRosterActions(traveler: TripTraveler, isOwner: boolean) {
         cellNumber: invite.cellNumber ?? '',
     })
 
+    // ADDED (text invite): its own fetcher, so a text never closes the edit row or shows up as an edit error
+    const textFetcher = useFetcher<FormActionResponse>()
+    const isTexting = textFetcher.state !== 'idle'
+
+    // ADDED (copy link): a third fetcher, asking the same 'text-invite' action for the link
+    const copyFetcher = useFetcher<FormActionResponse>()
+    const isCopying = copyFetcher.state !== 'idle'
+    const [copyNote, setCopyNote] = useState<string | null>(null)
+
+    // once the link arrives, put it on the clipboard. If the browser refuses (it needs https or localhost,
+    // and some browsers want the tap to be more recent), show the link so the owner can copy it by hand
+    useEffect(() => {
+        if (copyFetcher.state === 'idle' && copyFetcher.data?.success) {
+            const {inviteLink} = copyFetcher.data.status.data as InviteLink
+            Promise.resolve()
+                .then(() => navigator.clipboard.writeText(inviteLink))
+                .then(() => setCopyNote('Link copied! Paste it into any message.'))
+                .catch(() => setCopyNote(`Couldn't copy automatically. Select and copy this link: ${inviteLink}`))
+        }
+    }, [copyFetcher.state, copyFetcher.data])
+
+    // once the API sends the link, open the Messages app with the text already written.
+    // Only digits and a leading + are kept in the number; encodeURIComponent keeps the link intact in the body
+    useEffect(() => {
+        if (textFetcher.state === 'idle' && textFetcher.data?.success && invite.cellNumber) {
+            const {message} = textFetcher.data.status.data as InviteLink
+            const number = invite.cellNumber.replace(/[^\d+]/g, '')
+            window.location.href = `sms:${number}?&body=${encodeURIComponent(message)}`
+        }
+    }, [textFetcher.state, textFetcher.data])
+
     // close the edit row once the save worked (the page reloads its data on its own)
     useEffect(() => {
         if (fetcher.state === 'idle' && fetcher.data?.success) {
@@ -60,12 +94,27 @@ function useRosterActions(traveler: TripTraveler, isOwner: boolean) {
     return {
         canEdit: isOwner && invite.status === 'pending',
         canRemove: isOwner && member?.role !== 'owner',
+        // ADDED (text invite): only for the owner, on a pending invite, when a cell number was given
+        canText: isOwner && invite.status === 'pending' && Boolean(invite.cellNumber),
+        isTexting,
+        // ADDED (copy link): any pending invite, even one with only an email
+        canCopy: isOwner && invite.status === 'pending',
+        isCopying,
+        copyNote,
+        copyLink: () => {
+            setCopyNote(null)
+            copyFetcher.submit({intent: 'text-invite', inviteId: invite.id}, {method: 'post'})
+        },
+        textInvite: () => textFetcher.submit({intent: 'text-invite', inviteId: invite.id}, {method: 'post'}),
         mode,
         setMode,
         values,
         setValue: (field: keyof EditValues, value: string) => setValues({...values, [field]: value}),
         isSending,
-        error: fetcher.data && !fetcher.data.success ? fetcher.data.status.message : null,
+        error: fetcher.data && !fetcher.data.success
+            ? fetcher.data.status.message
+            : textFetcher.data && !textFetcher.data.success ? textFetcher.data.status.message
+            : copyFetcher.data && !copyFetcher.data.success ? copyFetcher.data.status.message : null,
         save: () => fetcher.submit({intent: 'edit-invite', inviteId: invite.id, ...values}, {method: 'post'}),
         remove: () => fetcher.submit({intent: 'remove-traveler', inviteId: invite.id}, {method: 'post'}),
         cancel: () => {
@@ -79,7 +128,7 @@ type RosterActions = ReturnType<typeof useRosterActions>
 
 /** Edit / Remove buttons, or Save / Cancel while editing, or the "remove?" confirmation. */
 function ActionButtons({actions, name}: { actions: RosterActions, name: string }) {
-    const {mode, setMode, isSending, canEdit, canRemove} = actions
+    const {mode, setMode, isSending, canEdit, canRemove, canText, isTexting, canCopy, isCopying} = actions
     if (mode === 'edit') {
         return (
             <div className="flex flex-wrap gap-2">
@@ -111,6 +160,20 @@ function ActionButtons({actions, name}: { actions: RosterActions, name: string }
     }
     return (
         <div className="flex flex-wrap gap-2">
+            {/* ADDED (text invite): opens Messages with the invite link already typed */}
+            {canText && (
+                <button type="button" onClick={actions.textInvite} disabled={isTexting} aria-label={`Text invite to ${name}`}
+                        className={smallPeach}>
+                    {isTexting ? 'Opening…' : 'Text invite'}
+                </button>
+            )}
+            {/* ADDED (copy link): works on any device, so it is the fallback when texting isn't possible */}
+            {canCopy && (
+                <button type="button" onClick={actions.copyLink} disabled={isCopying} aria-label={`Copy invite link for ${name}`}
+                        className={smallOutline}>
+                    {isCopying ? 'Copying…' : 'Copy link'}
+                </button>
+            )}
             {canEdit && (
                 <button type="button" onClick={() => setMode('edit')} aria-label={`Edit ${name}`}
                         className={smallOutline}>
@@ -169,6 +232,7 @@ export function TravelerRow({traveler, isOwner}: { traveler: TripTraveler, isOwn
                 <TableCell>
                     <ActionButtons actions={actions} name={name}/>
                     {actions.error && <p role="alert" className="mt-1 text-xs font-medium text-ruby">{actions.error}</p>}
+                    {actions.copyNote && <p role="status" className="mt-1 break-all text-xs font-medium text-bay">{actions.copyNote}</p>}
                 </TableCell>
             )}
         </TableRow>
@@ -207,12 +271,13 @@ export function TravelerCard({traveler, isOwner}: { traveler: TripTraveler, isOw
                     </p>
                 </>
             )}
-            {(actions.canEdit || actions.canRemove) && (
+            {(actions.canEdit || actions.canRemove || actions.canText || actions.canCopy) && (
                 <div className="mt-3">
                     <ActionButtons actions={actions} name={name}/>
                 </div>
             )}
             {actions.error && <p role="alert" className="mt-1 text-xs font-medium text-ruby">{actions.error}</p>}
+            {actions.copyNote && <p role="status" className="mt-1 break-all text-xs font-medium text-bay">{actions.copyNote}</p>}
         </li>
     )
 }
