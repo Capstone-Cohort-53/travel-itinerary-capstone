@@ -89,7 +89,11 @@ export default function Nav (props : Route.ComponentProps) {
                             googleClientId && (
                                 <div className="flex flex-col items-end">
                                     <GoogleSignInButton clientId={googleClientId} className={signInButtonClasses}>
-                                        Sign Up or Sign In
+                                        {/* CHANGED: phones get the short "Sign in" (the full label ran off a 375px screen);
+                                            from 640px up it says "Sign Up or Sign In". Signing in also creates the account,
+                                            and the home page's "Join the court, free" says so for new people */}
+                                        <span className="sm:hidden">Sign in</span>
+                                        <span className="hidden sm:inline">Sign Up or Sign In</span>
                                     </GoogleSignInButton>
                                 </div>
                             )
