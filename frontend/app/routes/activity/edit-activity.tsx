@@ -18,6 +18,8 @@ import {StatusMessage} from "~/components/StatusMessage";
 import {geocodeAddress} from "~/utils/geocode.server";
 import {ActivityFormPage, isDuringTrip} from "~/routes/activity/activity-form";
 import {dangerButton, emphasis} from "~/components/royal";
+// ADDED: counts activities per day for the calendar
+import {activityDayCounts} from "~/components/royal-calendar";
 
 
 /**
@@ -45,7 +47,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
     const {activities} = await getActivitiesByTripId(trip.id, signedInUser)
     const searchNear = firstPin([activity, ...activities])
 
-    return {trip, values: toActivityForm(activity), searchNear}
+    // ADDED: activityDays: the trip's other activities by day, for the calendar (this one shows as the picked date)
+    return {trip, values: toActivityForm(activity), searchNear, activityDays: activityDayCounts(activities, activity.id)}
 }
 
 
@@ -93,7 +96,7 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
 
 
 export default function EditActivity({loaderData}: Route.ComponentProps) {
-    const {trip, values, searchNear} = loaderData
+    const {trip, values, searchNear, activityDays} = loaderData
     return (
         <ActivityFormPage
             trip={trip}
@@ -103,6 +106,7 @@ export default function EditActivity({loaderData}: Route.ComponentProps) {
             intro={`Update “${values.name}” on your shared trip itinerary.`}
             submitLabel={<>Seal the<br/>changes</>}
             searchNear={searchNear}
+            activityDays={activityDays}
             footer={<DeleteActivityButton activityName={values.name}/>}
         />
     )

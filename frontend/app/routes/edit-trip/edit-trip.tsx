@@ -1,6 +1,8 @@
 import type {Route} from "./+types/edit-trip";
 import {endSession, requireSignedInUser} from "~/utils/session.server";
-import {getTrip, putTrip, toTripForm} from "~/utils/models/trip.model";
+import {getMyTrips, getTrip, putTrip, toTripForm} from "~/utils/models/trip.model";
+// ADDED: the calendar shows the user's other trips
+import {tripRanges} from "~/components/royal-calendar";
 import {TripFormPage} from "~/routes/create-trip/trip-form";
 import {handleTripForm} from "~/routes/create-trip/trip-form.server";
 import {emphasis} from "~/components/royal";
@@ -28,7 +30,14 @@ export async function loader({request, params}: Route.LoaderArgs) {
         throw new Response(null, {status: 403, statusText: "Only the trip's organizer can edit it."});
     }
 
-    return {tripId: trip.id, values: toTripForm(trip)};
+    // ADDED: the user's other trips for the calendar (this one is drawn in gold from the form's own dates)
+    const {trips} = await getMyTrips(user);
+    return {
+        tripId: trip.id,
+        values: toTripForm(trip),
+        calendarTrips: tripRanges(trips, "indigo", trip.id),
+        calendarMonth: toTripForm(trip).startDate.slice(0, 7),
+    };
 }
 
 // the form and its checks live in trip-form.tsx, shared with Create Trip
@@ -47,7 +56,7 @@ export async function action({request, params}: Route.ActionArgs) {
 }
 
 export default function EditTrip({loaderData}: Route.ComponentProps) {
-    const {tripId, values} = loaderData;
+    const {tripId, values, calendarTrips, calendarMonth} = loaderData;
     return (
         <TripFormPage
             eyebrowText="Amend the decree"
@@ -57,6 +66,8 @@ export default function EditTrip({loaderData}: Route.ComponentProps) {
             submitLabel={<>Seal it<br/>Save<br/>changes</>}
             backTo={`/trip-itinerary/${tripId}`}
             backLabel="Back to trip"
+            calendarTrips={calendarTrips}
+            calendarMonth={calendarMonth}
         />
     );
 }

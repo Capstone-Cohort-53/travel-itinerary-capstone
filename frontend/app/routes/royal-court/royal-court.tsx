@@ -18,6 +18,9 @@ import {StatusMessage} from "~/components/StatusMessage";
 import {NeedIdeas} from "~/routes/activity/need-ideas";
 import type {TripIdea} from "~/utils/trip-ideas";
 import {chip, Crown, emphasis, eyebrow, Gem, goldButton, headline, outlineButton, Parchment, RoyalPage} from "~/components/royal";
+// ADDED: the royal calendar under the propose form, and the activities it marks
+import {activityDayCounts, RoyalCalendar} from "~/components/royal-calendar";
+import {getActivitiesByTripId} from "~/utils/models/activity.model";
 
 /**
  * The Royal Court: where the group decides what to do on the trip.
@@ -36,11 +39,12 @@ export async function loader({request, params}: Route.LoaderArgs) {
     // check the id before asking the API, so a mistyped URL gets a clear message
     const idResult = z.uuidv7().safeParse(params.tripId);
     if (!idResult.success) {
-        return {trip: null, proposals: [], isOwner: false, myProfileId: user.profile.id, message: "That is not a valid trip link.", proposalsMessage: null};
+        return {trip: null, proposals: [], isOwner: false, myProfileId: user.profile.id, message: "That is not a valid trip link.", proposalsMessage: null, activityDays: {}};
     }
     const tripId = idResult.data;
 
-    const [tripResult, proposalsResult] = await Promise.all([getTrip(tripId, user), getProposals(tripId, user)]);
+    // CHANGED: also loads the activities, so the calendar can mark days that already have plans
+    const [tripResult, proposalsResult, activitiesResult] = await Promise.all([getTrip(tripId, user), getProposals(tripId, user), getActivitiesByTripId(tripId, user)]);
 
     // the API no longer knows this user: its session ended before ours did
     if (tripResult.status.status === 401 || tripResult.status.status === 403) {
@@ -50,7 +54,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
         const message = tripResult.status.status === 404
             ? "This trip could not be found, or you are not a member of it."
             : tripResult.status.message;
-        return {trip: null, proposals: [], isOwner: false, myProfileId: user.profile.id, message, proposalsMessage: null};
+        return {trip: null, proposals: [], isOwner: false, myProfileId: user.profile.id, message, proposalsMessage: null, activityDays: {}};
     }
 
     return {
@@ -59,6 +63,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
         isOwner: tripResult.trip.ownerId === user.profile.id,
         myProfileId: user.profile.id,
         message: null,
+        // ADDED: which days already have activities (empty if they couldn't be loaded; the calendar still shows the trip)
+        activityDays: activityDayCounts(activitiesResult.activities),
         // the trip still shows when only the proposals failed, and says why
         proposalsMessage: proposalsResult.status.status === 200 ? null : proposalsResult.status.message,
     };
@@ -147,7 +153,7 @@ function useLiveCourt() {
 export default function RoyalCourt(props: Route.ComponentProps) {
     // new ideas and votes from the rest of the group appear on their own
     useLiveCourt();
-    const {trip, proposals, isOwner, myProfileId, message, proposalsMessage} = props.loaderData;
+    const {trip, proposals, isOwner, myProfileId, message, proposalsMessage, activityDays} = props.loaderData;
 
     if (trip === null) {
         return (
@@ -236,6 +242,17 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                     {/* propose a new idea; wide screens: a sticky sidebar on the right */}
                     <aside className="order-first space-y-6 lg:order-none lg:sticky lg:top-24">
                         <ProposeForm destination={trip.destination}/>
+                        {/* ADDED: the trip's days and which already have activities, to help suggest ideas for free days */}
+                        <div className="mt-6">
+                            <RoyalCalendar
+                                startMonth={trip.startDate.toISOString().slice(0, 7)}
+                                ranges={[{start: trip.startDate.toISOString().slice(0, 10), end: trip.endDate.toISOString().slice(0, 10), label: trip.title, tone: 'gold'}]}
+                                markedDays={activityDays}
+                                title="Find a free day"
+                                legend={{gold: 'Trip days'}}
+                                showFreeDays
+                            />
+                        </div>
                     </aside>
                 </div>
             </Parchment>
