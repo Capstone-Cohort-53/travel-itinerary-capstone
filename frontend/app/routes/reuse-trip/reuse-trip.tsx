@@ -141,7 +141,8 @@ export default function ReuseTripPage({loaderData}: Route.ComponentProps) {
                                     value={field.state.value}
                                     onBlur={field.handleBlur}
                                     onChange={(event) => field.handleChange(event.target.value)}
-                                    className={`${input} text-base`}
+                                    // iOS Safari gives date inputs their own width; the added classes keep it inside the card
+                                    className={`${input} text-base block w-full min-w-0 max-w-full appearance-none`}
                                     aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
                                     aria-describedby="startDate-error startDate-preview"
                                 />

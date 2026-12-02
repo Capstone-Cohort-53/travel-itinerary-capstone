@@ -356,6 +356,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                 const error = whenProblem(when) ?? fieldError(startField) ?? fieldError(endField)
                                                 return (
                                                     <div>
+                                                        {/* iOS Safari gives date/time inputs their own width; the added classes keep them inside the card */}
                                                         <div className="grid gap-3 sm:grid-cols-3">
                                                             <div>
                                                                 <label htmlFor="activity-date" className={labelClass}>Date</label>
@@ -363,7 +364,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                                        value={when.date}
                                                                        onBlur={startField.handleBlur}
                                                                        onChange={(event) => update({date: event.target.value})}
-                                                                       className={boxClass(Boolean(error))}/>
+                                                                       className={`${boxClass(Boolean(error))} block w-full min-w-0 max-w-full appearance-none`}/>
                                                             </div>
                                                             <div>
                                                                 <label htmlFor="activity-start" className={labelClass}>Start</label>
@@ -371,7 +372,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                                        value={when.start}
                                                                        onBlur={startField.handleBlur}
                                                                        onChange={(event) => update({start: event.target.value})}
-                                                                       className={boxClass(Boolean(error))}/>
+                                                                       className={`${boxClass(Boolean(error))} block w-full min-w-0 max-w-full appearance-none`}/>
                                                             </div>
                                                             <div>
                                                                 <label htmlFor="activity-end" className={labelClass}>End <span className="font-medium normal-case tracking-normal">(optional)</span></label>
@@ -379,7 +380,7 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
                                                                        value={when.end}
                                                                        onBlur={endField.handleBlur}
                                                                        onChange={(event) => update({end: event.target.value})}
-                                                                       className={boxClass(Boolean(error))}/>
+                                                                       className={`${boxClass(Boolean(error))} block w-full min-w-0 max-w-full appearance-none`}/>
                                                             </div>
                                                         </div>
                                                         {error

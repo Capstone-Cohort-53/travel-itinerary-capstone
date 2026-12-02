@@ -137,7 +137,8 @@ export function InviteForm() {
                                     <input id={field.name} name={field.name} type="date"
                                            min={tomorrowDateString()}
                                            suppressHydrationWarning /* "tomorrow" can differ between the server's clock and the browser's */
-                                           className={`${inputOnNavy} ${error ? 'border-ruby-light' : 'border-white'}`}
+                                           // iOS Safari gives date inputs their own width; w-full/min-w-0/max-w-full keep it inside the card
+                                           className={`${inputOnNavy} block w-full min-w-0 max-w-full appearance-none ${error ? 'border-ruby-light' : 'border-white'}`}
                                            value={field.state.value}
                                            onBlur={field.handleBlur}
                                            onChange={(event) => field.handleChange(event.target.value)}
