@@ -43,6 +43,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="theme-color" content="#031136" />
         <meta name="apple-mobile-web-app-title" content="TripsQueen" />
         <meta name="mobile-web-app-capable" content="yes" />
+        {/* ADDED: catch the browser's "you can install this" signal as early as possible (it can come
+            before React loads) and keep it for the install banner (components/install-banner.tsx) */}
+        <script dangerouslySetInnerHTML={{__html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__tqInstallPrompt=e;window.dispatchEvent(new Event('tq-install-ready'))});`}}/>
         <Meta />
         <Links />
       </head>
