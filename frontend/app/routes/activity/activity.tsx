@@ -20,6 +20,8 @@ import {
     toDateString
 } from "~/routes/activity/activity-form";
 import {emphasis} from "~/components/royal";
+// ADDED: counts activities per day for the calendar
+import {activityDayCounts} from "~/components/royal-calendar";
 
 
 /**
@@ -44,7 +46,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
     // a pin on the trip helps the place search tell apart destinations with the same name
     const {activities} = await getActivitiesByTripId(trip.id, signedInUser)
 
-    return {trip, startDate, searchNear: firstPin(activities)}
+    // ADDED: activityDays: which days already have activities, for the calendar
+    return {trip, startDate, searchNear: firstPin(activities), activityDays: activityDayCounts(activities)}
 }
 
 
@@ -81,7 +84,7 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
 
 
 export default function Activity({loaderData}: Route.ComponentProps) {
-    const {trip, startDate, searchNear} = loaderData
+    const {trip, startDate, searchNear, activityDays} = loaderData
     return (
         <ActivityFormPage
             trip={trip}
@@ -92,6 +95,7 @@ export default function Activity({loaderData}: Route.ComponentProps) {
             intro="Add an event to your shared trip itinerary."
             submitLabel={<>Add to<br/>the<br/>decree</>}
             searchNear={searchNear}
+            activityDays={activityDays}
             showIdeas
         />
     )

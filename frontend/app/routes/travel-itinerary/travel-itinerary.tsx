@@ -9,6 +9,8 @@ import {getTripByTripId} from "~/utils/models/trip.model";
 import {
     deleteTripInvite,
     getTripInviteKitchenSink,
+    getTripInviteLink,
+    InviteLinkSchema,
     postTripInvite,
     putTripInvite,
     TripInviteEditFormSchema,
@@ -95,6 +97,20 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
             return {success: false, status}
         }
         return {success: true, status: {...status, message: 'Traveler updated!'}}
+    }
+
+    // ADDED (text invite): fetch the link + message for one pending invite so the browser can open the Messages app
+    if (formData.intent === 'text-invite') {
+        const status = await getTripInviteLink(params.id, String(formData.inviteId), signedInUser)
+        if (status.status !== 200) {
+            return {success: false, status}
+        }
+        // check the shape before handing it to the browser
+        const link = InviteLinkSchema.safeParse(status.data)
+        if (!link.success) {
+            return {success: false, status: {status: 500, data: null, message: "Couldn't prepare the text. Please try again."}}
+        }
+        return {success: true, status: {...status, data: link.data}}
     }
 
     // roster Remove button: delete the invite (and their spot on the trip, if they accepted)
@@ -204,15 +220,70 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
             </div>
             {/* large screens: page content on the left, a narrow Attendance sidebar on the right (like the trip itinerary) */}
             <div className="grid gap-6 lg:grid-cols-[1fr_16rem] lg:items-start">
-            <div className="min-w-0">
-            {myMember && <UpdateRsvpForm member={myMember}/>}
+            {/* CHANGED: the invite form is first on the page, on phones and large screens (it used to be last).
+                Every card is now its own item of the grid below, so phones stack them in this order:
+                invite form, Attendance, Royal Court, your RSVP; spacing comes from the grid's gap-6 */}
+            <section className="min-w-0 lg:col-start-1">
+                <InviteForm/>
+            </section>
+
+
+            {/* Attendance card: parchment with a navy border and a gem.
+                phones and tablets: CHANGED, second, right after the invite form (before the Royal Court card);
+                large screens: a sticky sidebar on the right, beside the left-hand cards (row-span = how many there are) */}
+            <aside className={`min-w-0 rounded-2xl border-[1.5px] border-navy bg-white lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24 ${myMember ? 'lg:row-span-3' : 'lg:row-span-2'}`}>
+                <div className="space-y-4 p-5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Gem color="gold" size={22}/>
+                        <h2 className="font-display text-2xl font-bold italic text-navy">Attendance</h2>
+                        <span className="rounded-full bg-navy px-2.5 py-1 text-[10px] font-bold uppercase leading-tight tracking-[0.14em] text-white">
+                            Organizer only
+                        </span>
+                    </div>
+                    {/* the travelers list didn't load: no numbers at all, rather than a misleading "0 invited" */}
+                    {travelersFailed ? (
+                        <LoadError compact message="Attendance couldn't be loaded, so no numbers are shown."/>
+                    ) : (<>
+                    <p className="text-sm text-bay">Trip RSVPs · {travelers.length} invited</p>
+
+                    {/* one bar split by how people answered; empty parchment until someone is invited */}
+                    <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-parchment">
+                        {totalAnswers > 0 && segments.map((segment) => (
+                            <div key={segment.label} className={segment.color}
+                                 style={{width: `${(segment.group.count / totalAnswers) * 100}%`}}/>
+                        ))}
+                    </div>
+
+                    {/* colored tiles with Playfair numbers, like the design; 2x2, one row of four on tablets */}
+                    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
+                        {segments.map((segment) => (
+                            <div key={segment.label} className={`rounded-[14px] px-3.5 py-3 ${segment.color}`}>
+                                <dt className="text-[10px] font-bold uppercase tracking-[0.14em]">
+                                    {segment.label}
+                                </dt>
+                                <dd className="mt-1 font-display text-3xl font-semibold leading-none">{segment.group.count}</dd>
+                                {/* headcount and names now sit inside each tile (was one "Headcount: …" line under the tiles) */}
+                                <AttendanceTileDetails group={segment.group} showHeadcount={segment.showHeadcount}/>
+                            </div>
+                        ))}
+                    </dl>
+                    </>)}
+                </div>
+            </aside>
 
             {/* white roster card with a navy border, like the design */}
-            <section className="mb-6 overflow-hidden rounded-[18px] border-[1.5px] border-navy bg-white">
+            <section className="min-w-0 overflow-hidden rounded-[18px] border-[1.5px] border-navy bg-white lg:col-start-1">
                 <div className="flex items-center gap-2 px-4 py-4 sm:px-5">
                     <Crown size={24}/>
                     <h2 className="font-display text-2xl font-bold italic text-navy">The Royal Court</h2>
                 </div>
+                {/* ADDED (text invite): shown once, only when at least one Text invite button is on the page,
+                    so owners on a computer know why the button may do nothing there */}
+                {isOwner && travelers.some((t) => t.invite.status === 'pending' && t.invite.cellNumber) && (
+                    <p className="-mt-2 px-4 pb-4 text-xs text-bay sm:px-5">
+                        Text invite only works if you are viewing this site on mobile. On a computer, use Copy link instead.
+                    </p>
+                )}
 
                 {/* phones and small tablets: stacked rows */}
                 {/* the travelers list didn't load: say so, instead of "No travelers summoned yet" */}
@@ -257,53 +328,8 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
                 </div>
             </section>
 
-
-            <section>
-                <InviteForm/>
-            </section>
-            </div>
-
-            {/* Attendance card: parchment with a navy border and a gem.
-                phones and tablets: shown first, above the RSVP form; large screens: a sticky sidebar on the right */}
-            <aside className="order-first rounded-2xl border-[1.5px] border-navy bg-white lg:order-none lg:sticky lg:top-24">
-                <div className="space-y-4 p-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Gem color="gold" size={22}/>
-                        <h2 className="font-display text-2xl font-bold italic text-navy">Attendance</h2>
-                        <span className="rounded-full bg-navy px-2.5 py-1 text-[10px] font-bold uppercase leading-tight tracking-[0.14em] text-white">
-                            Organizer only
-                        </span>
-                    </div>
-                    {/* the travelers list didn't load: no numbers at all, rather than a misleading "0 invited" */}
-                    {travelersFailed ? (
-                        <LoadError compact message="Attendance couldn't be loaded, so no numbers are shown."/>
-                    ) : (<>
-                    <p className="text-sm text-bay">Trip RSVPs · {travelers.length} invited</p>
-
-                    {/* one bar split by how people answered; empty parchment until someone is invited */}
-                    <div className="flex h-4 overflow-hidden rounded-full border-[1.5px] border-navy bg-parchment">
-                        {totalAnswers > 0 && segments.map((segment) => (
-                            <div key={segment.label} className={segment.color}
-                                 style={{width: `${(segment.group.count / totalAnswers) * 100}%`}}/>
-                        ))}
-                    </div>
-
-                    {/* colored tiles with Playfair numbers, like the design; 2x2, one row of four on tablets */}
-                    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
-                        {segments.map((segment) => (
-                            <div key={segment.label} className={`rounded-[14px] px-3.5 py-3 ${segment.color}`}>
-                                <dt className="text-[10px] font-bold uppercase tracking-[0.14em]">
-                                    {segment.label}
-                                </dt>
-                                <dd className="mt-1 font-display text-3xl font-semibold leading-none">{segment.group.count}</dd>
-                                {/* headcount and names now sit inside each tile (was one "Headcount: …" line under the tiles) */}
-                                <AttendanceTileDetails group={segment.group} showHeadcount={segment.showHeadcount}/>
-                            </div>
-                        ))}
-                    </dl>
-                    </>)}
-                </div>
-            </aside>
+            {/* CHANGED: "update my RSVP" is now at the very bottom of the page content (it used to be at the top) */}
+            {myMember && <div className="min-w-0 lg:col-start-1"><UpdateRsvpForm member={myMember}/></div>}
             </div>
 
 

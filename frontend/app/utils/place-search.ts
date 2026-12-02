@@ -44,7 +44,7 @@ const US_STATES: Record<string, string> = {
 }
 
 // the parts of a Photon result we use; every one may be missing
-type PhotonFeature = {
+export type PhotonFeature = {
     geometry: { coordinates: [number, number] },
     properties: {
         osm_type?: string, osm_id?: number, type?: string,
@@ -134,6 +134,32 @@ export type SearchArea = {
 // only towns, regions and countries: "Cancun, MX" should find the city, not Cancun Airport
 const DESTINATION_LAYERS = ['city', 'locality', 'district', 'county', 'state', 'country']
 
+/** lowercase, without accents, so "Québec" and "quebec" match */
+function plainName(name: string | undefined): string {
+    return (name ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase()
+}
+
+/**
+ * ADDED: when Photon's best match is a whole region, but a city of the same name inside it
+ * is also on the list, the city goes first.
+ *
+ * "quebec, canada" matched the province of Quebec first, whose center is in the far north,
+ * so there were no ideas or weather near it; the city of Quebec was second. Same for
+ * "New York" (the state, then the city). A same-named city elsewhere doesn't count:
+ * "Italy" stays the country, not Italy, Texas.
+ */
+export function cityFirst<T extends PhotonFeature>(features: T[]): T[] {
+    const [top] = features
+    if (!top || !['state', 'country', 'county'].includes(top.properties.type ?? '')) return features
+
+    const regionName = plainName(top.properties.name)
+    const city = features.find(({properties: p}) =>
+        ['city', 'locality'].includes(p.type ?? '')
+        && plainName(p.name) === regionName
+        && [p.state, p.county, p.country].some((part) => plainName(part) === regionName))
+    return city ? [city, ...features.filter((feature) => feature !== city)] : features
+}
+
 // one lookup per destination while the page is open, however many letters get typed
 const destinationCache = new Map<string, Promise<Coordinates[]>>()
 
@@ -147,7 +173,7 @@ function destinationCandidates(destination: string): Promise<Coordinates[]> {
         // no AbortSignal: typing another letter shouldn't cancel this shared lookup
         lookup = fetch(`${PHOTON_URL}?${params}`)
             .then((response) => response.ok ? response.json() as Promise<{ features?: PhotonFeature[] }> : {features: []})
-            .then((body) => (body.features ?? []).map(({geometry}) => ({lat: geometry.coordinates[1], lng: geometry.coordinates[0]})))
+            .then((body) => cityFirst(body.features ?? []).map(({geometry}) => ({lat: geometry.coordinates[1], lng: geometry.coordinates[0]})))
             .catch(() => [])
             .then((candidates) => {
                 // don't remember a miss (Photon may have been busy); try again on the next search

@@ -30,7 +30,13 @@ services:
       start_period: 40s
 
   frontend:
-    build: frontend
+    # ADDED: DOMAIN is passed to the build so React Router accepts form posts from the https site.
+    # Compose only reads ${DOMAIN} from --env-file, not from env_file, so build with:
+    #   docker compose --env-file project.env up -d --build frontend
+    build:
+      context: frontend
+      args:
+        DOMAIN: ${DOMAIN:-}
     # GOOGLE_CLIENT_ID and SESSION_SECRET_1 come from project.env
     env_file:
       - project.env

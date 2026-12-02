@@ -27,19 +27,19 @@ export async function loader({request}: Route.LoaderArgs) {
 const features = [
     {
         article: "Article I",
-        title: "Thou shalt plan together",
+        title: "Plan it together",
         text: "One shared itinerary the whole court can see.",
         icon: <Crown size={40}/>,
     },
     {
         article: "Article II",
-        title: "Thou shalt summon thy girls",
+        title: "Summon your people",
         text: "Send invites by email, little royals included.",
         icon: <Gem color="ruby" size={40}/>,
     },
     {
         article: "Article III",
-        title: "Thou shalt know who's in",
+        title: "Know who's in",
         text: "RSVPs for every activity, in one place: Going, Maybe or Not going.",
         icon: <Gem color="gold" size={40}/>,
     },
@@ -76,11 +76,7 @@ export default function Home(props: Route.ComponentProps) {
 
                     {/* hero: centered proclamation, then the seal (signed in) or the Google sign-up (signed out) */}
                     <section className="flex flex-col items-center gap-6 text-center sm:gap-7">
-                        <div aria-hidden="true" className="flex items-end gap-3">
-                            <Gem color="gold" size={26}/>
-                            <Crown size={44}/>
-                            <Gem color="sapphire" size={26}/>
-                        </div>
+                        <Crown size={112}/>
 
                         <p className={eyebrow}>{isLoggedIn ? "Welcome back, Your Majesty" : "By royal decree"}</p>
 
@@ -89,7 +85,7 @@ export default function Home(props: Route.ComponentProps) {
                         <h1 className={`${headline} w-full text-[34px] min-[400px]:text-[40px] sm:text-6xl lg:text-[77px]`}
                             {...(isLoggedIn ? {} : rotation.hoverHandlers)}>
                             {isLoggedIn ? (
-                                <>Thy kingdom <em className={emphasis}>awaits.</em></>
+                                <>Your kingdom <em className={emphasis}>awaits.</em></>
                             ) : (
                                 // three lines, as in the design; the middle one rotates
                                 <>Hear ye, hear ye:<br/><RotatingTrip index={rotation.index}/>is happening.</>

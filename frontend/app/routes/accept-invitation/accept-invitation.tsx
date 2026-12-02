@@ -8,7 +8,7 @@ import {GoogleSignInButton} from "~/components/google-sign-in";
 import {AcceptInviteForm} from "~/routes/accept-invitation/accept-invite-form";
 // reuse the roster's colored status badge so both pages match
 import {InviteStatusBadge} from "~/routes/travel-itinerary/traveler-row";
-import {Crown, Gem, GemDivider, Parchment, RoyalPage, emphasis, goldButton, headline} from "~/components/royal";
+import {Crown, GemDivider, Parchment, RoyalPage, emphasis, goldButton, headline} from "~/components/royal";
 
 
 // public page: the invitee usually has no account yet, so no requireSignedInUser.
@@ -46,14 +46,10 @@ export async function action({request, params}: Route.ActionArgs): Promise<FormA
 }
 
 
-/** The crown flanked by two gems, above the summons (from the design). */
+/** The crown above the summons (CHANGED: the two gems beside it were removed and the crown made bigger). */
 function SummonsCrest() {
     return (
-        <div aria-hidden="true" className="flex items-end gap-2.5">
-            <Gem color="gold" size={24}/>
-            <Crown size={48}/>
-            <Gem color="ruby" size={24}/>
-        </div>
+        <Crown size={112}/>
     )
 }
 

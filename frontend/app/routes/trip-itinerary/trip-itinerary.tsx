@@ -14,6 +14,7 @@ import {TripWeatherCard} from "~/components/trip-weather";
 import {QuickFactsCard} from "~/components/quick-facts";
 import {LoadError} from "~/components/load-error";
 import {CalendarButton} from "~/components/calendar-button";
+import {TripSnapshotButton} from "~/components/trip-snapshot-button";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
@@ -195,6 +196,13 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         {/* downloads the trip and its scheduled activities as an .ics file for Google, Apple or Outlook,
                             and says what was included, or why it didn't work */}
                         <CalendarButton tripId={trip.id} className={outlineButton}/>
+                        {/* ADDED: a shareable JPG of the trip's dates on a calendar (dog sitter, parents...) */}
+                        <TripSnapshotButton className={outlineButton} trip={{
+                            title: trip.title,
+                            destination: trip.destination,
+                            startDate: new Date(trip.startDate).toISOString().slice(0, 10),
+                            endDate: new Date(trip.endDate).toISOString().slice(0, 10),
+                        }}/>
                         {isOwner && (
                             <Link to={`/travel-itinerary/${trip.id}/activity/new`} className={goldButton}>
                                 + Add activity

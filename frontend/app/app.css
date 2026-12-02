@@ -16,6 +16,7 @@
     --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Playfair Display", Georgia, serif;
     --font-script: "Pinyon Script", cursive;
+    --font-seal: "Great Vibes", "Pinyon Script", cursive; /* ADDED: the words on the wax seals, as in the seal design */
 
     /* the approved brand palette */
     --color-navy: #031136;        /* Midnight Navy: primary. Navigation, headings, the page background */
@@ -51,7 +52,7 @@
     body {
         font-size-adjust: 0.51;
     }
-    .font-display, .font-script {
+    .font-display, .font-script, .font-seal {
         font-size-adjust: none;
     }
 }
@@ -84,4 +85,54 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* ADDED: the page card drawn as an unrolled scroll (Parchment in royal.tsx).
+   scroll-shadow: the shadow under the paper; a filter, so it follows the torn edges */
+.scroll-shadow {
+    filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
+}
+
+/* the paper: tan, lighter in the middle and browned toward the edges like old parchment.
+   The mask tears the left and right edges: a jagged strip repeats down each side */
+.scroll-paper {
+    background-color: #eedcb3;
+    background-image:
+        radial-gradient(ellipse 75% 70% at 50% 50%, #f6ead0 0%, rgb(246 234 208 / 0) 70%),
+        radial-gradient(ellipse at 50% 50%, transparent 60%, rgb(150 104 46 / 0.35) 100%),
+        linear-gradient(90deg, rgb(150 104 46 / 0.35), transparent 5%, transparent 95%, rgb(150 104 46 / 0.35));
+    box-shadow: inset 0 0 22px rgb(120 78 28 / 0.45);
+    -webkit-mask-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='96'%3E%3Cpath d='M10 0H3l3 11-4 9 3 13-4 10 5 12-3 11 4 10-3 11 2 9h7z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='96'%3E%3Cpath d='M0 0h7L5 9l4 12-3 10 3 14-4 9 4 11-2 12 3 9-2 10H0z'/%3E%3C/svg%3E"),
+        linear-gradient(#000, #000);
+    mask-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='96'%3E%3Cpath d='M10 0H3l3 11-4 9 3 13-4 10 5 12-3 11 4 10-3 11 2 9h7z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='96'%3E%3Cpath d='M0 0h7L5 9l4 12-3 10 3 14-4 9 4 11-2 12 3 9-2 10H0z'/%3E%3C/svg%3E"),
+        linear-gradient(#000, #000);
+    -webkit-mask-position: left top, right top, center;
+    mask-position: left top, right top, center;
+    -webkit-mask-size: 10px 96px, 10px 96px, calc(100% - 18px) 100%;
+    mask-size: 10px 96px, 10px 96px, calc(100% - 18px) 100%;
+    -webkit-mask-repeat: repeat-y, repeat-y, no-repeat;
+    mask-repeat: repeat-y, repeat-y, no-repeat;
+}
+
+/* a rolled end: the rolled paper is a cylinder, light where it faces you and brown where it curves away */
+.scroll-roll {
+    filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.4));
+}
+.scroll-cylinder {
+    flex: 1;
+    align-self: stretch;
+    margin-block: 3px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #a87a3e 0%, #e2c38c 22%, #f6ead0 45%, #e6cd9b 65%, #b48a4e 88%, #8a6030 100%);
+    box-shadow: inset 0 -1px 0 rgb(90 60 20 / 0.5);
+}
+/* the dark wooden rod showing between the paper and each gold cap */
+.scroll-rod {
+    width: 8px;
+    height: 46%;
+    background: linear-gradient(180deg, #8a5a32, #4a2a14 60%, #2e190b);
 }

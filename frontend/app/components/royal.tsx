@@ -9,7 +9,7 @@ import {Link} from "react-router";
  * - Parchment: the framed cream page with crowns and gems in the corners
  * - WaxSeal: the gold seal used for a page's one big action ("Decree a new trip")
  * - Crown, Gem: the icons used in corners, headings and dividers
- * - Wordmark: TRIPSQUEEN with its crown (navbar), or the script signature (footer)
+ * - Wordmark: the crown-compass logo and TRIPS ✦ QUEEN in Jost (navbar), or the script signature (footer)
  * - class strings for buttons, labels and chips, for use on plain elements:
  *   <button className={goldButton}>, <Link className={outlineButton}>, …
  *
@@ -43,7 +43,7 @@ export const eyebrow = 'text-xs font-bold uppercase tracking-[0.18em] text-bay'
 /** A big Playfair headline; wrap the words to emphasize in <em className={emphasis}>. */
 export const headline = 'font-display font-extrabold leading-[1.02] text-navy'
 
-/** Italic emphasis inside a headline ("Thy kingdom awaits, *Ana.*"). CHANGED (restyle): Royal Ruby (was watermelon pink), which also reads at small sizes. */
+/** Italic emphasis inside a headline ("Your kingdom awaits, *Ana.*"). CHANGED (restyle): Royal Ruby (was watermelon pink), which also reads at small sizes. */
 export const emphasis = 'italic text-ruby'
 
 /** A small pill tag. CHANGED (restyle): Royal Indigo with white text by default (was lilac).
@@ -63,18 +63,20 @@ export const input = 'block w-full rounded-xl border-[1.5px] border-navy bg-whit
 
 // ── icons ──
 
-/** The TripsQueen crown: gold, with a ruby jewel. `outline` is its stroke: navy on parchment, white on navy. */
-export function Crown({size = 30, outline = '#031136', className}: { size?: number, outline?: string, className?: string }) {
+/**
+ * The TripsQueen crown (CHANGED: now the crown-compass logo image, public/crown.png):
+ * gold fleur-de-lis crown with a ruby compass star. The image has no background, so it sits on
+ * whatever is behind it. It is wider than tall (500 x 310), so `size` sets about the height the
+ * old square crown had and the width grows to fit.
+ * `outline` is kept so existing callers don't change; the image doesn't need it.
+ */
+const CROWN_RATIO = 500 / 310
+
+export function Crown({size = 30, className = ''}: { size?: number, outline?: string, className?: string }) {
+    const height = Math.round(size * 0.875)
     return (
-        <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" className={className}>
-            <path d="M4 24h24l-2.5-14-6 5.5L16 6l-3.5 9.5-6-5.5z" fill="#D4AF37" stroke={outline} strokeWidth="2" strokeLinejoin="round"/>
-            <circle cx="16" cy="5" r="2.2" fill="#D4AF37" stroke={outline} strokeWidth="1.6"/>
-            <circle cx="4.5" cy="9" r="2" fill="#D4AF37" stroke={outline} strokeWidth="1.6"/>
-            <circle cx="27.5" cy="9" r="2" fill="#D4AF37" stroke={outline} strokeWidth="1.6"/>
-            <rect x="4" y="25.5" width="24" height="3" rx="1.5" fill={outline}/>
-            {/* CHANGED (restyle): ruby jewel (was watermelon pink) */}
-            <path d="M16 14.5l2.6 3-2.6 3.6-2.6-3.6z" fill="#9B111E" stroke={outline} strokeWidth="1.2"/>
-        </svg>
+        <img src="/crown.png" alt="" aria-hidden="true" width={Math.round(height * CROWN_RATIO)} height={height}
+             className={`inline-block shrink-0 object-contain ${className}`}/>
     )
 }
 
@@ -109,12 +111,27 @@ export function GemDivider({color = 'ruby'}: { color?: keyof typeof GEM_COLORS }
 
 // ── the brand ──
 
-/** TRIPSQUEEN with its crown, for the navy navbar. */
+/** A four-pointed sparkle, the star between TRIPS and QUEEN in the wordmark. */
+export function Sparkle({size = 14, className = ''}: { size?: number, className?: string }) {
+    return (
+        <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" className={className}>
+            <path d="M12 0C12.9 7.4 16.6 11.1 24 12C16.6 12.9 12.9 16.6 12 24C11.1 16.6 7.4 12.9 0 12C7.4 11.1 11.1 7.4 12 0Z" fill="currentColor"/>
+        </svg>
+    )
+}
+
+/** TRIPS ✦ QUEEN, for the navy navbar. CHANGED (restyle): the design's "sans fallback · Jost" lockup,
+ *  Jost medium in widely spaced capitals with a gold sparkle in the middle, after the crown-compass logo (was bold TRIPSQUEEN). */
 export function Wordmark({className = ''}: { className?: string }) {
     return (
-        <span className={`inline-flex items-center gap-2 text-lg font-bold tracking-[0.1em] text-white sm:text-[22px] ${className}`}>
-            <Crown size={26} outline="#ffffff"/>
-            TRIPSQUEEN
+        <span className={`inline-flex items-center whitespace-nowrap font-sans text-lg font-medium uppercase leading-none tracking-[0.3em] text-white sm:text-[22px] ${className}`}>
+            {/* the crown-compass logo (public/crown.png) in front of the name */}
+            <Crown size={40} className="mr-3"/>
+            TRIPS
+            {/* the S already carries 0.3em of letter-spacing after it, so the left margin is smaller to keep the sparkle centered */}
+            <Sparkle className="ml-[0.15em] mr-[0.45em] h-[0.7em] w-[0.7em] text-gold"/>
+            {/* -mr: the last letter's tracking would otherwise leave extra space on the right */}
+            <span className="-mr-[0.3em]">QUEEN</span>
         </span>
     )
 }
@@ -133,16 +150,98 @@ export function Signature({className = ''}: { className?: string }) {
 // ── the framed parchment page ──
 
 /**
- * The cream "parchment" page every screen sits on: a double navy frame.
+ * A pointed wooden cap on the end of a scroll's rod, with one thin gold ring.
+ * Wood, not gold: the page background is full of gold ornaments, and gold caps got lost in it.
+ * Drawn pointing left; `flip` points it right.
+ */
+function ScrollFinial({flip = false}: { flip?: boolean }) {
+    // gradient ids must be unique on the page, and the same on server and browser
+    const id = useId().replace(/:/g, '')
+    return (
+        <svg viewBox="0 0 26 40" className={`h-full w-auto shrink-0 ${flip ? '-scale-x-100' : ''}`}>
+            <defs>
+                {/* the same browns as the rod (scroll-rod in app.css), lit from above */}
+                <linearGradient id={`fw${id}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#a06a3c"/>
+                    <stop offset=".45" stopColor="#5c351a"/>
+                    <stop offset="1" stopColor="#2e190b"/>
+                </linearGradient>
+                <linearGradient id={`fg${id}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#f9e79a"/>
+                    <stop offset=".5" stopColor="#d4af37"/>
+                    <stop offset="1" stopColor="#7d6114"/>
+                </linearGradient>
+            </defs>
+            {/* the point, a thin gold ring, then the band that holds the rod.
+                The dark outline separates the cap from the patterned background */}
+            <path d="M0 20 11 9v22z" fill={`url(#fw${id})`} stroke="#1a0d05" strokeWidth="1"/>
+            <rect x="11" y="7" width="3.5" height="26" rx="1.6" fill={`url(#fg${id})`} stroke="#1a0d05" strokeWidth="1"/>
+            <rect x="14.5" y="10" width="11.5" height="20" rx="1.5" fill={`url(#fw${id})`} stroke="#1a0d05" strokeWidth="1"/>
+        </svg>
+    )
+}
+
+/** One rolled end of the scroll: wooden cap, rod, the rolled paper, rod, wooden cap. */
+function ScrollRoll({position}: { position: 'top' | 'bottom' }) {
+    return (
+        <div aria-hidden="true"
+             className={`scroll-roll pointer-events-none absolute -left-[22px] -right-[22px] z-[2] flex h-[34px] items-center sm:-left-[30px] sm:-right-[30px] sm:h-[40px] ${position === 'top' ? '-top-[17px] sm:-top-[20px]' : '-bottom-[17px] sm:-bottom-[20px]'}`}>
+            <ScrollFinial/>
+            <span className="scroll-rod"/>
+            <span className="scroll-cylinder"/>
+            <span className="scroll-rod"/>
+            <ScrollFinial flip/>
+        </div>
+    )
+}
+
+/** A gold filigree ornament for the scroll's corners. Drawn for the top-left; CSS flips it for the others. */
+function CornerFiligree({className}: { className: string }) {
+    const curls = (
+        <>
+            <path d="M5 54V13Q5 5 13 5h41"/>
+            <path d="M15 5c16 0 26 6 26 14 0 6-6 8-10 4-3-3 0-7 3-5"/>
+            <path d="M5 15c0 16 6 26 14 26 6 0 8-6 4-10-3-3-7 0-5 3"/>
+            <path d="M12 12c10 2 16 8 14 14"/>
+            <path d="M12 12c2 10 8 16 14 14"/>
+        </>
+    )
+    return (
+        <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" strokeLinecap="round"
+             className={`pointer-events-none absolute z-[1] size-[34px] sm:size-[46px] ${className}`}>
+            {/* a darker gold underneath gives the curls an edge, like the raised metal in the design */}
+            <g stroke="#7d6114" strokeWidth="5">{curls}</g>
+            <g stroke="#e4c25a" strokeWidth="2.6">{curls}</g>
+            <circle cx="12" cy="12" r="3.6" fill="#d4af37" stroke="#7d6114" strokeWidth="1.2"/>
+        </svg>
+    )
+}
+
+/**
+ * The page every screen sits on, drawn as an unrolled scroll: tan parchment with torn,
+ * browned side edges, a rolled end with gold caps across the top and the bottom, and a
+ * gold filigree in each corner. The paper and its edges are styled in app.css (scroll-*).
  * `compact` trims the padding for phones and side panels.
  */
 export function Parchment({children, compact = false, className = '', as: Tag = 'div'}: {
     children: ReactNode, compact?: boolean, className?: string, as?: 'div' | 'section' | 'article',
 }) {
     return (
-        <Tag className={`rounded-3xl bg-ivory p-2.5 text-navy sm:p-4 ${className}`}>
-            {/* the crown and gem icons that sat in the four corners were removed, on every page */}
-            <div className={`relative rounded-2xl border-2 border-navy outline outline-1 -outline-offset-[7px] outline-navy ${compact ? 'px-5 py-8 sm:px-8' : 'px-5 py-10 sm:px-10 sm:py-12 lg:px-14'}`}>
+        // my-6: room for the rolls, which stick out above and below the paper.
+        // pt/pb: the rolls cover the paper's top and bottom edge, so the text starts below them
+        <Tag className={`relative my-6 p-2.5 pt-8 pb-8 text-navy sm:my-7 sm:p-4 sm:pt-10 sm:pb-10 ${className}`}>
+            {/* the paper sits in its own layer: its torn edges are a mask, which would also cut off the rolls */}
+            <span aria-hidden="true" className="scroll-shadow absolute inset-0">
+                <span className="scroll-paper absolute inset-0"/>
+            </span>
+            <ScrollRoll position="top"/>
+            <ScrollRoll position="bottom"/>
+            {/* the corners sit just under the rolls; the text's padding keeps it clear of them */}
+            <CornerFiligree className="left-2 top-[22px] sm:left-3 sm:top-[24px]"/>
+            <CornerFiligree className="right-2 top-[22px] -scale-x-100 sm:right-3 sm:top-[24px]"/>
+            <CornerFiligree className="bottom-[22px] left-2 -scale-y-100 sm:bottom-[24px] sm:left-3"/>
+            <CornerFiligree className="bottom-[22px] right-2 -scale-100 sm:bottom-[24px] sm:right-3"/>
+            <div className={`relative z-[1] ${compact ? 'px-5 py-8 sm:px-8' : 'px-5 py-10 sm:px-10 sm:py-12 lg:px-14'}`}>
                 {children}
             </div>
         </Tag>
@@ -167,42 +266,55 @@ export function RoyalPage({children, width = 'max-w-6xl'}: { children: ReactNode
 
 // the seal's melted, uneven edge (from the design's seal study)
 const SEAL_EDGE = 'M112.2 54.6Q114.0 60.0 114.7 65.9Q115.4 71.8 110.6 76.1Q105.7 80.4 104.2 85.7Q102.6 91.0 99.1 95.3Q95.6 99.6 90.9 102.5Q86.2 105.4 81.8 109.5Q77.4 113.6 71.6 114.5Q65.8 115.4 60.1 114.3Q54.4 113.1 48.5 113.3Q42.6 113.5 38.2 109.5Q33.7 105.5 29.0 102.6Q24.3 99.6 20.8 95.3Q17.3 91.1 15.8 85.7Q14.4 80.3 9.6 76.0Q4.8 71.7 5.3 65.9Q5.7 60.0 8.5 54.8Q11.3 49.6 11.0 43.8Q10.7 38.0 14.2 33.7Q17.8 29.3 19.1 22.7Q20.5 16.1 25.6 12.8Q30.8 9.4 37.8 11.5Q44.9 13.5 49.7 10.4Q54.4 7.2 60.1 5.9Q65.8 4.6 70.9 7.7Q76.0 10.8 81.5 12.0Q87.1 13.1 91.6 16.5Q96.2 19.8 99.0 24.7Q101.8 29.6 107.1 33.1Q112.4 36.7 111.4 43.0Q110.4 49.3 112.2 54.6Z'
-const SEAL_CROWN = 'M44 52h32l-3.4-17-7.6 6.6L60 30l-5 11.6-7.6-6.6z'
 
-/** The gold wax seal artwork: an uneven melted edge, a pressed rim and an embossed crown with a ruby jewel. */
+/**
+ * The gold wax seal artwork, as in the design's "crown compass" seal: an uneven melted edge,
+ * a thick raised rim, a smooth center with a stitched ring, and the crown-compass logo above the words.
+ */
 function SealArt() {
     // gradient ids must be unique on the page, and the same on server and browser
     const id = useId().replace(/:/g, '')
     return (
         <svg aria-hidden="true" viewBox="0 0 120 120" className="absolute inset-0 h-full w-full overflow-visible">
             <defs>
-                <radialGradient id={`${id}-wax`} cx="38%" cy="32%" r="75%">
-                    <stop offset="0" stopColor="#f8e7a6"/><stop offset="0.5" stopColor="#D4AF37"/><stop offset="1" stopColor="#8a6a12"/>
+                {/* the wax: lit from the top left */}
+                <radialGradient id={`${id}-wax`} cx="36%" cy="30%" r="80%">
+                    <stop offset="0" stopColor="#fbe9a0"/><stop offset="0.45" stopColor="#e0b93f"/><stop offset="1" stopColor="#8a6a12"/>
                 </radialGradient>
-                <radialGradient id={`${id}-center`} cx="60%" cy="65%" r="70%">
-                    <stop offset="0" stopColor="#f8e7a6"/><stop offset="0.55" stopColor="#D4AF37"/><stop offset="1" stopColor="#8a6a12"/>
+                {/* the raised rim: light on top, shadowed underneath */}
+                <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fff1b8"/><stop offset="0.5" stopColor="#d9b13a"/><stop offset="1" stopColor="#7d6010"/>
+                </linearGradient>
+                {/* the pressed center: shadowed on top, light underneath, so it sits below the rim */}
+                <radialGradient id={`${id}-center`} cx="50%" cy="58%" r="62%">
+                    <stop offset="0" stopColor="#f6dc80"/><stop offset="0.7" stopColor="#e2bd48"/><stop offset="1" stopColor="#b8901f"/>
                 </radialGradient>
             </defs>
-            <path d={SEAL_EDGE} fill="#6f540c" transform="translate(2 4)" opacity="0.55"/>
+            {/* melted edge and its shadow */}
+            <path d={SEAL_EDGE} fill="#6f540c" transform="translate(1.5 3)" opacity="0.5"/>
             <path d={SEAL_EDGE} fill={`url(#${id}-wax)`}/>
-            <circle cx="60" cy="60" r="41" fill="none" stroke="#8a6a12" strokeWidth="3" opacity="0.7"/>
-            <circle cx="60" cy="61" r="41" fill="none" stroke="#fff6d6" strokeWidth="1.2" opacity="0.6"/>
-            <circle cx="60" cy="60" r="38" fill={`url(#${id}-center)`}/>
-            <circle cx="60" cy="60" r="33" fill="none" stroke="#8a6a12" strokeWidth="0.9" strokeDasharray="1.5 2.5" opacity="0.8"/>
-            <path d={SEAL_CROWN} fill="#fff6d6" opacity="0.7" transform="translate(0.8 1)"/>
-            <path d={SEAL_CROWN} fill="#8a6a12" opacity="0.85"/>
-            <circle cx="60" cy="29" r="2.4" fill="#8a6a12"/><circle cx="44.6" cy="34" r="2" fill="#8a6a12"/><circle cx="75.4" cy="34" r="2" fill="#8a6a12"/>
-            {/* CHANGED (restyle): ruby jewel (was watermelon pink) */}
-            <path d="M60 43l2.6 3-2.6 3.6-2.6-3.6z" fill="#9B111E" stroke="#6f540c" strokeWidth="0.8"/>
-            <ellipse cx="44" cy="30" rx="10" ry="5" fill="#ffffff" opacity="0.18" transform="rotate(-30 44 30)"/>
+            {/* raised rim */}
+            <circle cx="60" cy="60" r="44" fill={`url(#${id}-rim)`}/>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#7d6010" strokeWidth="0.8" opacity="0.6"/>
+            {/* pressed center and its stitched ring */}
+            <circle cx="60" cy="60" r="38.5" fill={`url(#${id}-center)`}/>
+            <circle cx="60" cy="60" r="38.5" fill="none" stroke="#8a6a12" strokeWidth="1.2" opacity="0.55"/>
+            <circle cx="60" cy="60" r="35" fill="none" stroke="#8a6a12" strokeWidth="0.8" strokeDasharray="1.4 2.2" opacity="0.75"/>
+            {/* CHANGED: the crown-compass logo image (public/crown.png), 26 wide, inside the stitched ring (r 35), clear of the dots.
+                A thin dark shadow keeps the gold crown from blending into the gold wax */}
+            <image href="/crown.png" x="47" y="28.5" width="26" height="16.1" preserveAspectRatio="xMidYMid meet"
+                   style={{filter: 'drop-shadow(0 0.5px 0.5px rgba(60, 40, 0, 0.75))'}}/>
+            {/* a soft shine on the top-left of the rim */}
+            <path d="M28 44a34 34 0 0 1 20-20" fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" opacity="0.35"/>
         </svg>
     )
 }
 
-const sealClasses = 'group relative flex shrink-0 -rotate-6 items-center justify-center rounded-full drop-shadow-[0_10px_14px_rgba(3,17,54,0.35)] transition hover:-rotate-3 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 disabled:cursor-not-allowed disabled:opacity-60'
+const sealClasses = 'group relative flex shrink-0 items-center justify-center rounded-full drop-shadow-[0_10px_14px_rgba(3,17,54,0.35)] transition hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gold/60 disabled:cursor-not-allowed disabled:opacity-60'
+// the words: navy Great Vibes script, as in the design, set below the crown.
 // [font-size-adjust:none]: the seal's words keep their size so they still fit inside the circle (ADDED, restyle)
-const sealText = '[font-size-adjust:none] relative mt-5 block text-center font-bold uppercase leading-[1.15] tracking-[0.08em] text-navy [text-shadow:0_1px_0_#fff6d6]'
-const SEAL_SIZES = {small: 'h-[104px] w-[104px] text-[9px]', large: 'h-[150px] w-[150px] text-[11px]'}
+const sealText = '[font-size-adjust:none] relative block text-center font-seal leading-[0.9] text-navy [text-shadow:0_1px_0_#fff6d6]'
+const SEAL_SIZES = {small: 'h-[104px] w-[104px] text-[12.5px] [&>span]:mt-[16px]', large: 'h-[150px] w-[150px] text-[18px] [&>span]:mt-[24px]'}
 
 /**
  * The gold wax seal as a link, for a page's one big action, e.g.

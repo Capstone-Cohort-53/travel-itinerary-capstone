@@ -46,8 +46,8 @@ export function UpdateRsvpForm(props: UpdateRsvpFormProps) {
     })
 
     return (
-        // plain parchment card with a navy border, above the roster
-        <div className={`${card} mb-6 sm:p-6`}>
+        // plain parchment card with a navy border, CHANGED: now below the roster, last on the page; no mb-6 any more, the page grid's gap spaces the cards
+        <div className={`${card} sm:p-6`}>
             <form
                 className="flex flex-col gap-4"
                 noValidate

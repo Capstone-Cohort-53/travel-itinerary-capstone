@@ -168,8 +168,10 @@ function ProfileHero({profile}: { profile: Profile }) {
                 </a>
             </div>
 
-            {/* photo in a gold frame with a crown on top */}
-            <div className="relative mx-auto w-fit pt-5">
+            {/* photo in a gold frame with a crown on top.
+                pt-[38px]: the crown is 35px tall, and the navy outline sits 3.5px above the photo,
+                so the crown rests on the frame instead of the frame's lines running through it */}
+            <div className="relative mx-auto w-fit pt-[38px]">
                 <Crown size={40} className="absolute left-1/2 top-0 z-10 -translate-x-1/2"/>
                 <img src={profile.image} alt={`${profile.name}'s profile photo`}
                      className="h-40 w-40 rounded-2xl border-4 border-gold bg-parchment object-cover outline outline-[1.5px] outline-offset-2 outline-navy sm:h-48 sm:w-48"/>
@@ -187,14 +189,17 @@ function ProfileDetails({profile}: { profile: Profile }) {
     ];
 
     return (
-        <section className="grid gap-4 md:grid-cols-3 md:gap-6">
+        // grid-cols-1 / min-w-0: the column can shrink to the paper's width. Without them, a long
+        // email (one unbreakable "word") stretched every card past the paper's edge on phones.
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
             {details.map((detail) => (
-                <article key={detail.label} className={`${card} bg-white`}>
+                <article key={detail.label} className={`${card} min-w-0 bg-white`}>
                     <div className="flex items-center gap-2">
                         <Gem color={detail.gem} size={18}/>
                         <h2 className={eyebrow}>{detail.label}</h2>
                     </div>
-                    <p className="mt-2 break-words font-display text-xl font-semibold text-navy">{detail.value}</p>
+                    {/* overflow-wrap:anywhere lets a long email break onto the next line instead of running off the card */}
+                    <p className="mt-2 font-display text-xl font-semibold text-navy [overflow-wrap:anywhere]">{detail.value}</p>
                 </article>
             ))}
         </section>

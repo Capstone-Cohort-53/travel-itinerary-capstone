@@ -23,7 +23,8 @@ function formatDate(date: Date | string) {
     return value.toLocaleDateString("en-US", {timeZone: "UTC", month: "short", day: "numeric", year: "numeric"});
 }
 
-// the trip to copy, plus how many activities come with it. Anyone who owns or joined the trip may reuse it
+// the trip to copy, plus how many activities come with it.
+// CHANGED: only the trip's planner may reuse it (was: anyone who owned or joined it)
 export async function loader({request, params}: Route.LoaderArgs) {
     const user = await requireSignedInUser(request);
     const {status, trip} = await getTrip(params.tripId, user);
@@ -32,7 +33,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
     if (status.status === 401 || status.status === 403) {
         throw await endSession(request);
     }
-    if (trip === null) {
+    if (trip === null || trip.ownerId !== user.profile.id) {
         throw new Response(null, {status: 404, statusText: "Trip not found."});
     }
 
@@ -141,7 +142,8 @@ export default function ReuseTripPage({loaderData}: Route.ComponentProps) {
                                     value={field.state.value}
                                     onBlur={field.handleBlur}
                                     onChange={(event) => field.handleChange(event.target.value)}
-                                    className={`${input} text-base`}
+                                    // iOS Safari gives date inputs their own width; the added classes keep it inside the card
+                                    className={`${input} text-base block w-full min-w-0 max-w-full appearance-none`}
                                     aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
                                     aria-describedby="startDate-error startDate-preview"
                                 />
