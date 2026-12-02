@@ -34,7 +34,7 @@ cd ~/capstone
 docker compose -f docker-compose.yml --env-file project.env up -d --build
 ```
 
-`--env-file project.env` is required. The frontend reads `DOMAIN` while it is being built, and Compose only passes it into the build from `--env-file`, not from `env_file:`. Without it, the domain is empty and every form post (including Google sign-in) fails with `400 Bad Request`.
+`--env-file project.env` is required. The frontend reads `DOMAIN` while it is being built, and Compose only passes it into the build from `--env-file`, not from `env_file:`. Without it, the domain is empty and every form post (including Google sign-in) fails with `400 Bad Request`. To catch this early, the frontend build now **stops with an error** when `DOMAIN` is empty, instead of producing a site that breaks.
 
 To rebuild one service after a change:
 
