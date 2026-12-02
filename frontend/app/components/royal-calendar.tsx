@@ -85,7 +85,6 @@ export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selecte
         }).filter((date) => !markedDays[date])
         : []
     const isFree = (date: string) => freeDays.includes(date)
-    const shortDay = (date: string) => new Date(toMs(date)).toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'})
 
     return (
         <section aria-label="Calendar" className="rounded-2xl border-[1.5px] border-navy bg-ivory p-4 shadow-card">
@@ -94,12 +93,13 @@ export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selecte
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-bay">{title}</p>
             </div>
 
-            {/* ADDED: the free days in words, so nobody has to work them out from the marks */}
+            {/* a short count of the free days; CHANGED: the days are no longer listed out, since the
+                calendar below already highlights them */}
             {showFreeDays && tonesUsed.has('gold') && (
                 <p className="mt-2 text-sm text-navy">
                     {freeDays.length === 0
                         ? 'Every trip day has plans.'
-                        : <><span className="font-bold">{freeDays.length === 1 ? 'Free day' : `${freeDays.length} free days`}:</span> {freeDays.map(shortDay).join(' · ')}</>}
+                        : <><span className="font-bold">{freeDays.length === 1 ? '1 free day' : `${freeDays.length} free days`}</span>, highlighted below.</>}
                 </p>
             )}
 

@@ -61,7 +61,8 @@ export function CalendarButton({tripId, className}: { tripId: string, className:
     }
 
     return (
-        <div className="flex flex-col">
+        // CHANGED: sm:items-start, so on wider screens the button keeps its own width instead of growing to the message's width
+        <div className="flex flex-col sm:items-start">
             <button type="button" onClick={download} disabled={isWorking} className={className}>
                 {isWorking ? 'Preparing…' : '📅 Add to my calendar'}
             </button>
