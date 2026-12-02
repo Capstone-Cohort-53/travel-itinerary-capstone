@@ -46,7 +46,8 @@ export async function loader({request}: Route.LoaderArgs) {
         countdown: tripCountdown(trip.startDate, trip.endDate, now),
     })
 
-    const planned = trips.filter((trip) => trip.ownerId === user.profile.id).map(toCard)
+    // CHANGED: only trips that aren't over yet; ended trips are listed under "Reuse a past trip" instead
+    const planned = trips.filter((trip) => trip.ownerId === user.profile.id && !hasEnded(trip.endDate, now)).map(toCard)
     const invitedTrips = trips.filter((trip) => trip.ownerId !== user.profile.id)
 
     // look up each trip owner's name once for the "Planned by" pills
@@ -62,8 +63,9 @@ export async function loader({request}: Route.LoaderArgs) {
     // trips arrive soonest first, so the first one not over yet is next
     const upNextId = planned.find((trip) => !trip.ended)?.id ?? null
 
-    // ADDED: every trip that's over, planned or joined, most recent first, for "Reuse a past trip"
-    const past = trips.filter((trip) => hasEnded(trip.endDate, now)).reverse().map(toCard)
+    // ADDED: the user's own trips that are over, most recent first, for "Reuse a past trip".
+    // CHANGED: trips someone else planned (Royal Summons) can't be reused, only the user's own
+    const past = trips.filter((trip) => trip.ownerId === user.profile.id && hasEnded(trip.endDate, now)).reverse().map(toCard)
 
     return {
         planned,
@@ -134,7 +136,10 @@ export default function MyTrips({loaderData}: Route.ComponentProps) {
 
                             {planned.length === 0 ? (
                                 <p className="rounded-2xl border-[1.5px] border-navy bg-white p-5 text-bay">
-                                    No trips proclaimed yet. Decree one to get started!
+                                    {/* CHANGED: someone whose trips have all ended has past trips, just none coming up */}
+                                    {past.length > 0
+                                        ? 'No upcoming trips. Decree a new one, or reuse a past trip below!'
+                                        : 'No trips proclaimed yet. Decree one to get started!'}
                                 </p>
                             ) : (
                                 <ul className="flex flex-col gap-3">
