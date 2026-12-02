@@ -178,7 +178,8 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                                         value={field.state.value}
                                         onBlur={field.handleBlur}
                                         onChange={(event) => field.handleChange(event.target.value)}
-                                        className={inputClass}
+                                        // iOS Safari gives date inputs their own width; these classes keep it inside the card
+                                        className={`${inputClass} block w-full min-w-0 max-w-full appearance-none`}
                                         aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
                                         aria-describedby="startDate-error"
                                     />
@@ -198,7 +199,8 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                                         value={field.state.value}
                                         onBlur={field.handleBlur}
                                         onChange={(event) => field.handleChange(event.target.value)}
-                                        className={inputClass}
+                                        // iOS Safari gives date inputs their own width; these classes keep it inside the card
+                                        className={`${inputClass} block w-full min-w-0 max-w-full appearance-none`}
                                         aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
                                         aria-describedby="endDate-error"
                                     />
@@ -231,6 +233,10 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                         )}
                     </form.Field>
 
+                    {/* ADDED: on mobile the aside card (e.g. "Next up") shows here, after the fields and before the seal;
+                        from lg up it stays in the side column instead */}
+                    {aside && <div className="lg:hidden">{aside}</div>}
+
                     {/* an italic "cancel" link beside the gold wax seal that saves the trip */}
                     <div className="flex flex-wrap items-center justify-center gap-6 pt-2 sm:justify-end sm:gap-8">
                         <Link
@@ -255,7 +261,9 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                 </Form>
 
                 {hasSide && (
-                    <aside className="min-w-0 space-y-4">
+                    <aside className="order-first min-w-0 space-y-4 lg:order-none">
+                        {/* CHANGED: order-first puts this column above the form on mobile (calendar, then the form,
+                            so the seal is the last thing); from lg up it goes back beside the form */}
                         {/* ADDED: the calendar follows the date boxes: this trip in gold as it's picked, other trips in indigo */}
                         {calendarTrips !== undefined && (
                             <form.Subscribe selector={(formState) => [formState.values.startDate, formState.values.endDate, formState.values.title] as const}>
@@ -274,7 +282,8 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                                 }}
                             </form.Subscribe>
                         )}
-                        {aside}
+                        {/* CHANGED: hidden on mobile because the copy inside the form shows there */}
+                        {aside && <div className="hidden lg:block">{aside}</div>}
                     </aside>
                 )}
                 </div>
