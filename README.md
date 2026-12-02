@@ -34,7 +34,7 @@ cd ~/capstone
 docker compose -f docker-compose.yml --env-file project.env up -d --build
 ```
 
-`--env-file project.env` is required. The frontend reads `DOMAIN` while it is being built, and Compose only passes it into the build from `--env-file`, not from `env_file:`. Without it, the domain is empty and every form post (including Google sign-in) fails with `400 Bad Request`.
+`--env-file project.env` is required. The frontend reads `DOMAIN` while it is being built, and Compose only passes it into the build from `--env-file`, not from `env_file:`. Without it, the domain is empty and every form post (including Google sign-in) fails with `400 Bad Request`. To catch this early, the frontend build now **stops with an error** when `DOMAIN` is empty, instead of producing a site that breaks.
 
 To rebuild one service after a change:
 
@@ -50,6 +50,33 @@ docker compose up -d caddy                                      # only after edi
 - `https://<DOMAIN>/` loads, and `http://<DOMAIN>/` redirects to it.
 - `https://<DOMAIN>/apis/health` returns 200.
 - A **502** from Caddy means the frontend container is down. Run `docker compose logs --tail 50 frontend` and look for the error (a missing `SESSION_SECRET_1` is the usual cause).
+
+### Deploying new code to the server (the standard steps)
+
+The server (`~/capstone`) is a plain folder, **not a git checkout**, so `git pull` does not work there. New code gets onto it by uploading files from your computer. Always upload **everything tracked in `develop`**, not just the files you changed: when only a few files are sent, other merged features never reach the site (the share-snapshot button and the busy-days card were each missing from the live site this way).
+
+1. **Start from an up-to-date `develop` on your computer.** Use a folder where `develop` is checked out, not a feature branch, so the server matches `develop`:
+   ```
+   git switch develop && git pull
+   ```
+2. **Preview the upload.** A dry run (`-n`) that changes nothing, and lists only the files that differ (`-c` compares contents, not dates). Replace `morelia-media` with your server login:
+   ```
+   git ls-files | rsync -avnc --files-from=- . morelia-media@morelia.ddfullstack.cloud:~/capstone/
+   ```
+3. **If the list looks right, upload.** Same command without the `n`:
+   ```
+   git ls-files | rsync -avc --files-from=- . morelia-media@morelia.ddfullstack.cloud:~/capstone/
+   ```
+   - `git ls-files` sends only files tracked by git, so `project.env`, `.env` files and `node_modules` are never copied or overwritten.
+   - Nothing is deleted on the server. A file you removed from the project stays on the server until you delete it there by hand.
+4. **Rebuild on the server** (`--env-file project.env` is required, see above):
+   ```
+   ssh morelia-media@morelia.ddfullstack.cloud
+   cd ~/capstone
+   docker compose --env-file project.env up -d --build backend frontend
+   ```
+   Rebuild only `frontend` if nothing in `backend/` changed.
+5. **Check it.** `docker compose ps` shows everything running, `https://<DOMAIN>/` loads, `https://<DOMAIN>/apis/health` returns 200, and a hard refresh (Cmd+Shift+R) shows the new feature.
 
 ### One-time setup
 

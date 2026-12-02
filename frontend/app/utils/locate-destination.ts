@@ -7,6 +7,8 @@
  * - 'unavailable': Photon couldn't be reached or answered with an error
  */
 
+import {cityFirst} from "~/utils/place-search";
+
 const PHOTON_URL = 'https://photon.komoot.io/api/'
 
 // only places a trip can be "to" (the same kinds the activity form's place search uses), so a
@@ -36,7 +38,8 @@ export async function locateDestination(destination: string | null): Promise<Loc
         return {status: 'unavailable'}
     }
 
-    const feature = (body?.features ?? []).find((f: any) => f?.properties?.countrycode && Array.isArray(f?.geometry?.coordinates))
+    // a city before a same-named region it sits in ("quebec, canada" is the city, not the province); see cityFirst
+    const feature = cityFirst(body?.features ?? []).find((f: any) => f?.properties?.countrycode && Array.isArray(f?.geometry?.coordinates))
     if (!feature) return {status: 'not-found'}
     const [lng, lat] = feature.geometry.coordinates
     return {status: 'found', destination: {countryCode: String(feature.properties.countrycode).toUpperCase(), lat, lng}}
