@@ -1,10 +1,10 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Gem} from "~/components/royal";
 
 /**
  * "From the Royal Album": the landing page's photo carousel. CHANGED: it shows ONE photo at a time,
  * large, instead of a row of four (two on phones). Gold arrow buttons and a dot per photo step through
- * them, and the photos fade into each other.
+ * them, and the photos fade into each other. ADDED: it also moves on by itself every few seconds (see AUTOPLAY_MS).
  *
  * The photos are in public/album, resized to 1400 px wide (the originals were 2-8 MB each, far too heavy
  * for a landing page). To swap one, replace its file and update its caption, alt text, focus and credit here.
@@ -36,6 +36,9 @@ const PHOTOS: AlbumPhoto[] = [
      credit: {name: 'Roy Serafin', site: 'Pexels', url: 'https://www.pexels.com/photo/person-hiking-at-sunrise-in-arizona-canyon-36844679/'}},
 ]
 
+/** How long each photo stays up before the album moves on by itself (a typical carousel pace). */
+const AUTOPLAY_MS = 5000
+
 /** Round gold arrow button, like the design's. */
 function ArrowButton({direction, onClick, className = ''}: { direction: 'previous' | 'next', onClick: () => void, className?: string }) {
     return (
@@ -52,10 +55,42 @@ export function RoyalAlbum() {
     // the photo being shown; the arrows wrap around at both ends
     const [current, setCurrent] = useState(0)
     const count = PHOTOS.length
-    const step = (by: number) => setCurrent((current + by + count) % count)
+    const step = (by: number) => setCurrent((shown) => (shown + by + count) % count)
+
+    // autoplay: the user can stop it with the pause button, and it waits while the pointer is over the album
+    // or a control inside it has keyboard focus, so nobody loses a photo they're looking at or a button they're on
+    const [isPlaying, setIsPlaying] = useState(true)
+    const [isHovered, setIsHovered] = useState(false)
+    const [hasFocus, setHasFocus] = useState(false)
+    // visitors who ask their device for less motion get no autoplay (checked in the browser only)
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+    useEffect(() => {
+        const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+        setPrefersReducedMotion(query.matches)
+        const onChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches)
+        query.addEventListener('change', onChange)
+        return () => query.removeEventListener('change', onChange)
+    }, [])
+
+    const isAutoplaying = isPlaying && !prefersReducedMotion
+    // depends on `current`, so the timer restarts after every change: a photo the user picks gets its full time too
+    useEffect(() => {
+        if (!isAutoplaying || isHovered || hasFocus) {
+            return
+        }
+        const timer = window.setTimeout(() => setCurrent((shown) => (shown + 1) % count), AUTOPLAY_MS)
+        return () => window.clearTimeout(timer)
+    }, [current, isAutoplaying, isHovered, hasFocus, count])
 
     return (
-        <section aria-label="From the Royal Album: trip photos" className="flex flex-col gap-4">
+        <section aria-label="From the Royal Album: trip photos" className="flex flex-col gap-4"
+                 onMouseEnter={() => setIsHovered(true)}
+                 onMouseLeave={() => setIsHovered(false)}
+                 onFocus={() => setHasFocus(true)}
+                 onBlur={(event) => {
+                     // only when focus leaves the album altogether, not when it moves between its buttons
+                     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false)
+                 }}>
             <div className="flex items-center gap-3">
                 <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-ruby">From the Royal Album</h2>
                 <span aria-hidden="true" className="h-px flex-1 bg-gold"/>
@@ -84,8 +119,9 @@ export function RoyalAlbum() {
                 <ArrowButton direction="next" onClick={() => step(1)} className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 sm:flex"/>
             </div>
 
-            {/* tells screen readers which photo is showing when it changes */}
-            <p className="sr-only" aria-live="polite">Photo {current + 1} of {count}: {PHOTOS[current].caption}</p>
+            {/* tells screen readers which photo is showing when it changes. Silent while autoplaying,
+                so a screen reader isn't interrupted every few seconds */}
+            <p className="sr-only" aria-live={isAutoplaying ? 'off' : 'polite'}>Photo {current + 1} of {count}: {PHOTOS[current].caption}</p>
 
             {/* one dot per photo; the current one is a longer gold pill */}
             <div className="flex items-center justify-center gap-1">
@@ -99,6 +135,18 @@ export function RoyalAlbum() {
                     </button>
                 ))}
                 <ArrowButton direction="next" onClick={() => step(1)} className="ml-2 flex sm:hidden"/>
+                {/* pause / play for the autoplay; hidden when the device asks for reduced motion (nothing to pause) */}
+                {!prefersReducedMotion && (
+                    <button type="button" onClick={() => setIsPlaying((playing) => !playing)}
+                            aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                            className="ml-2 flex h-8 w-8 items-center justify-center rounded-full text-bay transition hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            {isPlaying
+                                ? <path d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+                                : <path d="M7 4l13 8-13 8z"/>}
+                        </svg>
+                    </button>
+                )}
             </div>
 
             {/* ADDED: the current photo's credit. min-h keeps the page from jumping on a photo that has none */}
