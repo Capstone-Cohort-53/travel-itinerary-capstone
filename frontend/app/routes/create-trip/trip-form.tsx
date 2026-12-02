@@ -1,11 +1,11 @@
 import {type ReactNode, useState} from "react";
-import {Form, Link, useActionData, useNavigation} from "react-router";
+import {Form, Link, useActionData, useBlocker, useNavigation} from "react-router";
 import {formOptions, mergeForm, useForm, useSelector, useTransform} from "@tanstack/react-form-remix";
 import {type NewTrip, NewTripSchema} from "~/utils/models/trip.model";
 import {FieldError} from "~/components/FieldError";
 import {StatusMessage} from "~/components/StatusMessage";
 import type {handleTripForm} from "~/routes/create-trip/trip-form.server";
-import {eyebrow, GemDivider, headline, input, label, Parchment, RoyalPage, WaxSealButton} from "~/components/royal";
+import {card, dangerButton, eyebrow, GemDivider, goldButton, headline, input, label, Parchment, RoyalPage, WaxSealButton} from "~/components/royal";
 // ADDED: the royal calendar beside the form
 import {type CalendarRange, RoyalCalendar} from "~/components/royal-calendar";
 
@@ -65,6 +65,17 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
 
     const navigation = useNavigation();
     const isSaving = navigation.state !== "idle";
+
+    // ADDED (unsaved changes): the form is "dirty" when any field differs from where it started
+    // (empty on Create Trip, the saved trip on Edit Trip). Typing something and deleting it again is not dirty.
+    const formValues = useSelector(form.store, (formState) => formState.values);
+    const isDirty = (Object.keys(defaultValues) as (keyof NewTrip)[]).some((field) => formValues[field] !== defaultValues[field]);
+
+    // ADDED (unsaved changes): pause a move to another page while the form is dirty, then ask first.
+    // Not while saving, and not for the form's own post (same page), so Save never triggers the question.
+    // This only covers moving around inside the site; a refresh or closing the tab is not caught.
+    const blocker = useBlocker(({currentLocation, nextLocation}) =>
+        isDirty && !isSaving && currentLocation.pathname !== nextLocation.pathname);
 
     //STEP 11: hide the last result once the user starts editing again
     const [editedSince, setEditedSince] = useState<typeof actionData>();
@@ -268,6 +279,39 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                 )}
                 </div>
             </Parchment>
+
+            {/* ADDED (unsaved changes): shown when the user tries to leave with changes. Stay keeps the form;
+                Leave goes on to the page they clicked. Escape works like Stay. */}
+            {blocker.state === "blocked" && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-navy/70 p-4"
+                    onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                            blocker.reset();
+                        }
+                    }}
+                >
+                    <div
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-labelledby="unsaved-title"
+                        aria-describedby="unsaved-text"
+                        className={`${card} w-full max-w-md`}
+                    >
+                        <h2 id="unsaved-title" className="font-display text-2xl font-extrabold text-navy">You have unsaved changes</h2>
+                        <p id="unsaved-text" className="mt-2 text-base text-navy">If you leave now, what you typed will be lost.</p>
+                        <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                            <button type="button" onClick={() => blocker.proceed()} className={dangerButton}>
+                                Leave without saving
+                            </button>
+                            {/* autoFocus: the safe choice is the one the keyboard lands on */}
+                            <button type="button" autoFocus onClick={() => blocker.reset()} className={goldButton}>
+                                Stay on this page
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </RoyalPage>
     );
 }
