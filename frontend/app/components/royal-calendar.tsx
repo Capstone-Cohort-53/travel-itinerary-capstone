@@ -28,6 +28,8 @@ type RoyalCalendarProps = {
     /** ADDED: point out the gold (this trip's) days with no activities yet: a lighter band, the word "free",
      *  and a line listing them above the month. Used where people plan what to do */
     showFreeDays?: boolean;
+    /** ADDED (busy days): days the signed-in user is busy on their Google Calendar, "YYYY-MM-DD". Each gets a small navy dot */
+    busyDays?: string[];
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -54,7 +56,7 @@ function monthGrid(month: string): string[][] {
         Array.from({length: 7}, (_, day) => toDate(first + (week * 7 + day - leading) * DAY_MS)))
 }
 
-export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selected, title = 'Plan by the calendar', legend = {}, showFreeDays = false}: RoyalCalendarProps) {
+export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selected, title = 'Plan by the calendar', legend = {}, showFreeDays = false, busyDays = []}: RoyalCalendarProps) {
     const [month, setMonth] = useState(startMonth)
     // jump to the new month when the page asks (e.g. a start date was just picked)
     useEffect(() => setMonth(startMonth), [startMonth])
@@ -71,6 +73,8 @@ export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selecte
     const rangeFor = (date: string) => sortedRanges.find((range) => date >= range.start && date <= range.end)
     const tonesUsed = new Set(ranges.map((range) => range.tone))
     const hasMarks = Object.keys(markedDays).length > 0
+    // ADDED (busy days): a Set so each of the ~42 cells can ask "is this day busy?" quickly
+    const busySet = new Set(busyDays)
 
     // ADDED: every day of the gold (this trip's) ranges that has no activity yet
     const freeDays = showFreeDays
@@ -143,6 +147,7 @@ export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selecte
                                 range?.label,
                                 activities > 0 ? `${activities} ${activities === 1 ? 'activity' : 'activities'}` : null,
                                 free ? 'free day' : null,
+                                busySet.has(date) ? 'you are busy (Google Calendar)' : null,
                                 isSelected ? 'picked date' : null,
                                 isToday ? 'today' : null,
                             ].filter(Boolean).join(' · ')
@@ -164,6 +169,10 @@ export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selecte
                                                 <Gem color="ruby" size={9}/>
                                                 <span className="text-[9px] font-bold leading-none text-navy">{activities}</span>
                                             </span>
+                                        )}
+                                        {/* ADDED (busy days): a small navy dot in the corner; the day's label above says it in words */}
+                                        {busySet.has(date) && (
+                                            <span aria-hidden="true" className="absolute right-1 top-0.5 h-1.5 w-1.5 rounded-full bg-navy"/>
                                         )}
                                         {free && (
                                             <span aria-hidden="true" className="absolute bottom-0 text-[9px] font-bold uppercase leading-none tracking-[0.06em] text-navy">free</span>
@@ -190,6 +199,9 @@ export function RoyalCalendar({startMonth, ranges = [], markedDays = {}, selecte
                 )}
                 {hasMarks && (
                     <li className="flex items-center gap-1.5"><Gem color="ruby" size={11}/>Activities (number = how many)</li>
+                )}
+                {busySet.size > 0 && (
+                    <li className="flex items-center gap-1.5"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-navy"/>You're busy (Google Calendar)</li>
                 )}
                 {selected && (
                     <li className="flex items-center gap-1.5"><span aria-hidden="true" className="h-3.5 w-3.5 rounded-full bg-white ring-2 ring-ruby"/>Picked date</li>

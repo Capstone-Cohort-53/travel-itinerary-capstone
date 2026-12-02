@@ -37,6 +37,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
         values: toTripForm(trip),
         calendarTrips: tripRanges(trips, "indigo", trip.id),
         calendarMonth: toTripForm(trip).startDate.slice(0, 7),
+        // ADDED (busy days): the same public Google client id the navbar uses for sign-in
+        googleClientId: process.env.GOOGLE_CLIENT_ID ?? null,
     };
 }
 
@@ -56,7 +58,7 @@ export async function action({request, params}: Route.ActionArgs) {
 }
 
 export default function EditTrip({loaderData}: Route.ComponentProps) {
-    const {tripId, values, calendarTrips, calendarMonth} = loaderData;
+    const {tripId, values, calendarTrips, calendarMonth, googleClientId} = loaderData;
     return (
         <TripFormPage
             eyebrowText="Amend the decree"
@@ -68,6 +70,7 @@ export default function EditTrip({loaderData}: Route.ComponentProps) {
             backLabel="Back to trip"
             calendarTrips={calendarTrips}
             calendarMonth={calendarMonth}
+            googleClientId={googleClientId}
         />
     );
 }
