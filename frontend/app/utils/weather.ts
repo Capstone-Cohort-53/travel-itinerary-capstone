@@ -1,5 +1,5 @@
+import type {WeatherIconName} from "~/components/weather-icon";
 import {locateDestination} from "~/utils/locate-destination";
-import type {WeatherIconName} from "~/components/weather-icons";
 
 /**
  * Weather for a trip's dates, from Open-Meteo (free, no API key, works from the browser).
@@ -23,7 +23,7 @@ export type WeatherDay = {
     date: string,          // "2027-03-12"
     high: number,          // °F
     low: number,           // °F
-    icon: WeatherIconName, // CHANGED: the drawn TripsQueen icon (was a system emoji, which looked different on every device)
+    icon: WeatherIconName, // CHANGED: a Queen Trips weather icon (was an emoji)
     summary: string,       // "Partly cloudy"
 }
 
@@ -54,7 +54,7 @@ function sameDayLastYear(date: Date): Date {
     return copy
 }
 
-// WMO weather codes, as Open-Meteo reports them, grouped into a few plain words and an icon
+// WMO weather codes, as Open-Meteo reports them, grouped into a few plain words
 function describe(code: number): { icon: WeatherIconName, summary: string } {
     if (code === 0) return {icon: 'sunny', summary: 'Sunny'}
     if (code <= 2) return {icon: 'partly-cloudy', summary: 'Partly cloudy'}
@@ -64,7 +64,7 @@ function describe(code: number): { icon: WeatherIconName, summary: string } {
     if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return {icon: 'rain', summary: 'Rain'}
     if ((code >= 71 && code <= 77) || code === 85 || code === 86) return {icon: 'snow', summary: 'Snow'}
     if (code >= 95) return {icon: 'thunderstorm', summary: 'Storms'}
-    return {icon: 'cloudy', summary: 'Mixed'}
+    return {icon: 'partly-cloudy', summary: 'Mixed'}
 }
 
 /** The weather for a trip, or why there's none to show. Never throws. */

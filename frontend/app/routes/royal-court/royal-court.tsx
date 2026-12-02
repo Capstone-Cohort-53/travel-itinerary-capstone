@@ -188,7 +188,10 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                     Live · new ideas and votes appear on their own
                 </p>
 
-                <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+                {/* CHANGED (layout): the ideas across the full width on top, and the three boxes (Propose an idea,
+                    Need ideas?, Find a free day) side by side underneath, so a new idea pushes them down.
+                    Was: the ideas on the left with the three boxes stacked in a sticky sidebar on the right. */}
+                <div className="mt-8 space-y-8">
                     {/* the ideas, most votes first */}
                     <section aria-labelledby="court-ideas" className="min-w-0 space-y-4">
                         <h2 id="court-ideas" className="flex items-center gap-2.5 text-[13px] font-bold uppercase tracking-[0.22em] text-navy">
@@ -239,11 +242,12 @@ export default function RoyalCourt(props: Route.ComponentProps) {
                         )}
                     </section>
 
-                    {/* propose a new idea; wide screens: a sticky sidebar on the right */}
-                    <aside className="order-first space-y-6 lg:order-none lg:sticky lg:top-24">
+                    {/* the three boxes: phones one under another; tablets two side by side and the third below;
+                        computers all three in a row. ProposeForm gives two of them (the form and Need ideas?) */}
+                    <aside className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
                         <ProposeForm destination={trip.destination}/>
                         {/* ADDED: the trip's days and which already have activities, to help suggest ideas for free days */}
-                        <div className="mt-6">
+                        <div className="min-w-0">
                             <RoyalCalendar
                                 startMonth={trip.startDate.toISOString().slice(0, 7)}
                                 ranges={[{start: trip.startDate.toISOString().slice(0, 10), end: trip.endDate.toISOString().slice(0, 10), label: trip.title, tone: 'gold'}]}
@@ -405,7 +409,14 @@ function ProposeForm({destination}: { destination: string | null }) {
                             className={`${goldButton} w-full focus-visible:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none`}>
                         {isSubmitting ? 'Proposing…' : 'Propose to the court'}
                     </button>
-                    <StatusMessage actionData={fetcher.data}/>
+                    {/* CHANGED: no "was proposed to the court!" box any more (its dark text was unreadable on navy,
+                        and the new idea showing up in the list already says it worked). Only a failure is shown,
+                        on white so it can be read. */}
+                    {fetcher.data && !fetcher.data.success && (
+                        <p role="alert" className="rounded-xl bg-white p-4 text-sm font-medium text-ruby">
+                            {fetcher.data.status.message ?? "Your idea couldn't be proposed. Please try again."}
+                        </p>
+                    )}
                 </fetcher.Form>
             </section>
 

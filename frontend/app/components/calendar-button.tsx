@@ -40,19 +40,8 @@ export function CalendarButton({tripId, className}: { tripId: string, className:
             link.click()
             link.remove()
             setTimeout(() => URL.revokeObjectURL(url), 10_000)
-
-            // say what's in it: the trip, plus how many activities had a time
-            const activityCount = (text.match(/BEGIN:VEVENT/g) ?? []).length - 1
-            setResult({
-                success: true,
-                warning: activityCount === 0,
-                status: {
-                    status: 200, data: null,
-                    message: activityCount === 0
-                        ? `Downloaded ${fileName}: it has the trip dates, but no activities have a start time yet, so none were included. Open the file to add it to your calendar.`
-                        : `Downloaded ${fileName} with the trip dates and ${activityCount} ${activityCount === 1 ? 'activity' : 'activities'}. Open it to add them to your calendar. (Activities without a start time aren't included.)`,
-                },
-            })
+            // CHANGED: no "Downloaded ….ics with the trip dates and N activities" box after a download any more;
+            // the browser's own download shows it worked. Only a failure is reported below the button.
         } catch {
             setResult({success: false, status: {status: 0, data: null, message: "Couldn't reach the site to make the calendar file. Check your connection and try again."}})
         } finally {

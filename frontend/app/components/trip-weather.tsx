@@ -1,9 +1,9 @@
+import {WeatherIcon} from "~/components/weather-icon";
 import {useEffect, useState} from "react";
 import {findTripWeather, type WeatherResult} from "~/utils/weather";
 import {LoadError} from "~/components/load-error";
 import {DestinationNotFound} from "~/components/destination-not-found";
 import {eyebrow} from "~/components/royal";
-import {WeatherIcon} from "~/components/weather-icons";
 
 /**
  * "The Royal Forecast" card on the trip itinerary: the weather for the trip's first week.
@@ -62,8 +62,7 @@ export function TripWeatherCard({destination, startDate, endDate}: { destination
                             <p className="text-xs font-bold uppercase tracking-[0.14em] text-bay">
                                 {new Date(`${day.date}T00:00:00Z`).toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'})}
                             </p>
-                            {/* CHANGED: the drawn TripsQueen weather icon (was a system emoji) */}
-                            <WeatherIcon name={day.icon} className="mx-auto mt-1.5 h-10 w-10"/>
+                            <p className="mt-1.5 leading-none"><WeatherIcon name={day.icon} size={34}/></p>
                             <p className="mt-1 text-sm text-bay">{day.summary}</p>
                             <p className="mt-1 font-display text-lg font-extrabold leading-none">
                                 {day.high}°<span className="text-sm font-semibold text-bay"> / {day.low}°</span>
