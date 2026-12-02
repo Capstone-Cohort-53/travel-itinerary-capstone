@@ -235,7 +235,7 @@ export async function putTripController(request: Request, response: Response) {
 /**
  * ADDED: reuse a past trip.
  * Express controller that copies a trip and its activities into a new trip owned by the signed-in user.
- * Anyone who owns or has joined the trip may copy it (they can already see all of it).
+ * CHANGED: only the trip's owner (its planner) may copy it; travelers who joined it can't (was: owner or joined).
  * @endpoint POST /apis/trip/:tripId/copy   body: { startDate: "YYYY-MM-DD" }
  * @returns 201 with the new trip, or an ErrorResponse (400/401/404/500)
  */
@@ -260,9 +260,10 @@ export async function postCopyTripController(request: Request, response: Respons
             return
         }
 
-        //3. the trip to copy, only if this profile owns it or belongs to it
+        //3. the trip to copy, only if this profile planned it. A joined trip answers the same 404,
+        //   since 403 makes the frontend treat the session as expired and sign the user out
         const source = await selectTripDetailById(paramsResult.data.id, profile.id)
-        if (source === null) {
+        if (source === null || source.ownerId !== profile.id) {
             sendError(request, response, 404, 'Trip not found')
             return
         }
