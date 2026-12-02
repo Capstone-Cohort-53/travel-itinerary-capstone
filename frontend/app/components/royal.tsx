@@ -9,7 +9,7 @@ import {Link} from "react-router";
  * - Parchment: the framed cream page with crowns and gems in the corners
  * - WaxSeal: the gold seal used for a page's one big action ("Decree a new trip")
  * - Crown, Gem: the icons used in corners, headings and dividers
- * - Wordmark: TRIPSQUEEN with its crown (navbar), or the script signature (footer)
+ * - Wordmark: TRIPS ✦ QUEEN in Jost with a sparkle (navbar), or the script signature (footer)
  * - class strings for buttons, labels and chips, for use on plain elements:
  *   <button className={goldButton}>, <Link className={outlineButton}>, …
  *
@@ -109,12 +109,25 @@ export function GemDivider({color = 'ruby'}: { color?: keyof typeof GEM_COLORS }
 
 // ── the brand ──
 
-/** TRIPSQUEEN with its crown, for the navy navbar. */
+/** A four-pointed sparkle, the star between TRIPS and QUEEN in the wordmark. */
+export function Sparkle({size = 14, className = ''}: { size?: number, className?: string }) {
+    return (
+        <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" className={className}>
+            <path d="M12 0C12.9 7.4 16.6 11.1 24 12C16.6 12.9 12.9 16.6 12 24C11.1 16.6 7.4 12.9 0 12C7.4 11.1 11.1 7.4 12 0Z" fill="currentColor"/>
+        </svg>
+    )
+}
+
+/** TRIPS ✦ QUEEN, for the navy navbar. CHANGED (restyle): the design's "sans fallback · Jost" lockup,
+ *  Jost medium in widely spaced capitals with a gold sparkle in the middle (was bold TRIPSQUEEN with a crown). */
 export function Wordmark({className = ''}: { className?: string }) {
     return (
-        <span className={`inline-flex items-center gap-2 text-lg font-bold tracking-[0.1em] text-white sm:text-[22px] ${className}`}>
-            <Crown size={26} outline="#ffffff"/>
-            TRIPSQUEEN
+        <span className={`inline-flex items-center whitespace-nowrap font-sans text-lg font-medium uppercase leading-none tracking-[0.3em] text-white sm:text-[22px] ${className}`}>
+            TRIPS
+            {/* the S already carries 0.3em of letter-spacing after it, so the left margin is smaller to keep the sparkle centered */}
+            <Sparkle className="ml-[0.15em] mr-[0.45em] h-[0.7em] w-[0.7em] text-gold"/>
+            {/* -mr: the last letter's tracking would otherwise leave extra space on the right */}
+            <span className="-mr-[0.3em]">QUEEN</span>
         </span>
     )
 }
