@@ -189,14 +189,17 @@ function ProfileDetails({profile}: { profile: Profile }) {
     ];
 
     return (
-        <section className="grid gap-4 md:grid-cols-3 md:gap-6">
+        // grid-cols-1 / min-w-0: the column can shrink to the paper's width. Without them, a long
+        // email (one unbreakable "word") stretched every card past the paper's edge on phones.
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
             {details.map((detail) => (
-                <article key={detail.label} className={`${card} bg-white`}>
+                <article key={detail.label} className={`${card} min-w-0 bg-white`}>
                     <div className="flex items-center gap-2">
                         <Gem color={detail.gem} size={18}/>
                         <h2 className={eyebrow}>{detail.label}</h2>
                     </div>
-                    <p className="mt-2 break-words font-display text-xl font-semibold text-navy">{detail.value}</p>
+                    {/* overflow-wrap:anywhere lets a long email break onto the next line instead of running off the card */}
+                    <p className="mt-2 font-display text-xl font-semibold text-navy [overflow-wrap:anywhere]">{detail.value}</p>
                 </article>
             ))}
         </section>
