@@ -1,8 +1,10 @@
-import {Link} from "react-router";
+import {Link, redirect, useFetcher} from "react-router";
 import {z} from "zod";
 import type {Route} from "./+types/trip-itinerary";
 import {endSession, requireSignedInUser} from "~/utils/session.server";
-import {getTrip, type Trip} from "~/utils/models/trip.model";
+import {deleteTrip, getTrip, type Trip} from "~/utils/models/trip.model";
+import type {FormActionResponse} from "~/utils/interfaces/FormActionResponse";
+import {StatusMessage} from "~/components/StatusMessage";
 import {type Activity, getActivitiesByTripId} from "~/utils/models/activity.model";
 import {googleMapsUrl} from "~/utils/google-maps";
 import {chip, emphasis, eyebrow, Gem, goldButton, headline, outlineButton, Parchment, RoyalPage} from "~/components/royal";
@@ -18,6 +20,25 @@ import {TripSnapshotButton} from "~/components/trip-snapshot-button";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
+}
+
+// ADDED: "delete trip" at the bottom of the page. Deletes the trip, then goes back to My Trips
+export async function action({request, params}: Route.ActionArgs): Promise<FormActionResponse | Response> {
+    const user = await requireSignedInUser(request);
+    const formData = await request.formData();
+    if (formData.get("intent") !== "delete") {
+        return {success: false, status: {status: 400, data: null, message: "Unknown request."}};
+    }
+
+    const status = await deleteTrip(params.tripId, user);
+    // the API no longer knows this user: its session ended before ours did
+    if (status.status === 401 || status.status === 403) {
+        return await endSession(request);
+    }
+    if (status.status !== 200) {
+        return {success: false, status};
+    }
+    return redirect("/my-trips");
 }
 
 // loads one trip and everything planned for it
@@ -263,8 +284,43 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         ))}
                     </div>
                 </div>
+
+                {/* ADDED: only the trip's planner can delete it */}
+                {isOwner && <DeleteTripButton tripTitle={trip.title}/>}
             </Parchment>
         </RoyalPage>
+    );
+}
+
+/**
+ * ADDED: "delete trip" at the bottom of the trip. The same italic link style as "cancel"
+ * on the Create Trip page, in Royal Ruby. Asks first, since it can't be undone.
+ */
+function DeleteTripButton({tripTitle}: { tripTitle: string }) {
+    const fetcher = useFetcher<FormActionResponse>();
+    const isDeleting = fetcher.state !== "idle";
+
+    return (
+        <div className="mt-10 flex flex-col items-center border-t border-navy/20 pt-6 sm:items-end">
+            <fetcher.Form
+                method="post"
+                onSubmit={(event) => {
+                    if (!window.confirm(`Delete “${tripTitle}”? Its activities, invites and RSVPs are deleted for everyone. This can't be undone.`)) {
+                        event.preventDefault();
+                    }
+                }}
+            >
+                <input type="hidden" name="intent" value="delete"/>
+                <button
+                    type="submit"
+                    disabled={isDeleting}
+                    className="inline-flex min-h-11 items-center rounded-md px-2 font-display text-lg italic text-ruby underline decoration-[1.5px] underline-offset-4 hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    {isDeleting ? "deleting…" : "delete trip"}
+                </button>
+            </fetcher.Form>
+            <StatusMessage actionData={fetcher.data}/>
+        </div>
     );
 }
 

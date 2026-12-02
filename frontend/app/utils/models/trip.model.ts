@@ -1,7 +1,7 @@
 import {z} from 'zod'
 import {v7 as uuid} from "uuid";
 import type {Status} from "~/utils/interfaces/Status";
-import {failedRequestStatus, getRequest, postRequest, putRequest, REQUEST_TIMEOUT_MS, REST_URL} from "~/utils/request.utils";
+import {deleteRequest, failedRequestStatus, getRequest, postRequest, putRequest, REQUEST_TIMEOUT_MS, REST_URL} from "~/utils/request.utils";
 import type {SignedInUser} from "~/utils/session.server";
 
 // a whole trip, mirroring the backend's TripSchema (backend/src/apis/trip/trip.model.ts)
@@ -233,6 +233,14 @@ export function reusedEndDate(trip: Pick<Trip, 'startDate' | 'endDate'>, startDa
  * signed-in user, starting on `startDate`. Never throws: every failure comes back as a Status.
  * @returns 200 with the new trip in `data`, otherwise the failure's status and message
  */
+/** ADDED: deletes a trip for good, with its activities, invites and members (the API only lets its owner). */
+export async function deleteTrip(tripId: string, user: SignedInUser): Promise<Status> {
+    const status = await deleteRequest(`/trip/${tripId}`, user)
+    return status.status === 200
+        ? {...status, message: 'Trip deleted.'}
+        : {...status, message: status.message ?? 'Could not delete this trip. Please try again.'}
+}
+
 export async function copyTrip(tripId: string, data: ReuseTrip, user: SignedInUser): Promise<Status> {
     const status = await postRequest(`/trip/${tripId}/copy`, {startDate: data.startDate}, user)
     if (status.status !== 201) {
