@@ -8,6 +8,8 @@ import type {handleTripForm} from "~/routes/create-trip/trip-form.server";
 import {card, dangerButton, eyebrow, GemDivider, goldButton, headline, input, label, Parchment, RoyalPage, WaxSealButton} from "~/components/royal";
 // ADDED: the royal calendar beside the form
 import {type CalendarRange, RoyalCalendar} from "~/components/royal-calendar";
+// ADDED (busy days): the Google Calendar card
+import {BusyDaysCard} from "~/components/busy-days";
 
 // The trip form shared by Create Trip and Edit Trip: the same fields, checks and look on both pages.
 // This file runs in the browser; the action's half (handleTripForm) is in trip-form.server.ts.
@@ -45,9 +47,11 @@ type TripFormPageProps = {
     calendarTrips?: CalendarRange[];
     // ADDED: the month the calendar opens on before any start date is picked, "YYYY-MM"
     calendarMonth?: string;
+    // ADDED (busy days): the Google client id. When set, a "Show my busy days" card appears beside the calendar
+    googleClientId?: string | null;
 };
 
-export function TripFormPage({eyebrowText, heading, intro, defaultValues, submitLabel, backTo, backLabel, aside, calendarTrips, calendarMonth}: TripFormPageProps) {
+export function TripFormPage({eyebrowText, heading, intro, defaultValues, submitLabel, backTo, backLabel, aside, calendarTrips, calendarMonth, googleClientId}: TripFormPageProps) {
     //STEP 9: create the form and merge in the action's result
     const actionData = useActionData<typeof handleTripForm>();
     // the action returns one of two shapes: tell them apart by a key only one has
@@ -76,6 +80,10 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
     // This only covers moving around inside the site; a refresh or closing the tab is not caught.
     const blocker = useBlocker(({currentLocation, nextLocation}) =>
         isDirty && !isSaving && currentLocation.pathname !== nextLocation.pathname);
+
+    // ADDED (busy days): the days the user is busy on their Google Calendar. null until they ask to see them.
+    // Kept only in this page's memory: a refresh forgets them, and nothing is saved anywhere
+    const [busyDays, setBusyDays] = useState<string[] | null>(null);
 
     //STEP 11: hide the last result once the user starts editing again
     const [editedSince, setEditedSince] = useState<typeof actionData>();
@@ -264,6 +272,11 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                     <aside className="order-first min-w-0 space-y-4 lg:order-none">
                         {/* CHANGED: order-first puts this column above the form on mobile (calendar, then the form,
                             so the seal is the last thing); from lg up it goes back beside the form */}
+                        {/* ADDED (busy days): ask Google Calendar for the user's busy days. CHANGED: above the calendar so it is seen
+                            without scrolling */}
+                        {googleClientId && (
+                            <BusyDaysCard clientId={googleClientId} onChange={setBusyDays} shownCount={busyDays?.length ?? 0}/>
+                        )}
                         {/* ADDED: the calendar follows the date boxes: this trip in gold as it's picked, other trips in indigo */}
                         {calendarTrips !== undefined && (
                             <form.Subscribe selector={(formState) => [formState.values.startDate, formState.values.endDate, formState.values.title] as const}>
@@ -272,12 +285,24 @@ export function TripFormPage({eyebrowText, heading, intro, defaultValues, submit
                                     const thisTrip: CalendarRange[] = isDate(startDate)
                                         ? [{start: startDate, end: isDate(endDate) && endDate >= startDate ? endDate : startDate, label: title.trim() || "This trip", tone: "gold"}]
                                         : [];
+                                    // ADDED (busy days): busy days that fall inside the trip dates typed so far
+                                    const tripEnd = isDate(endDate) && endDate >= startDate ? endDate : startDate;
+                                    const clashes = isDate(startDate) && busyDays ? busyDays.filter((day) => day >= startDate && day <= tripEnd) : [];
                                     return (
-                                        <RoyalCalendar
-                                            startMonth={isDate(startDate) ? startDate.slice(0, 7) : (calendarMonth ?? new Date().toISOString().slice(0, 7))}
-                                            ranges={[...thisTrip, ...calendarTrips]}
-                                            legend={{gold: "This trip", indigo: "Your other trips"}}
-                                        />
+                                        <>
+                                            <RoyalCalendar
+                                                startMonth={isDate(startDate) ? startDate.slice(0, 7) : (calendarMonth ?? new Date().toISOString().slice(0, 7))}
+                                                ranges={[...thisTrip, ...calendarTrips]}
+                                                legend={{gold: "This trip", indigo: "Your other trips"}}
+                                                busyDays={busyDays ?? []}
+                                            />
+                                            {/* ADDED (busy days): say it in words when the trip runs over a day they are busy */}
+                                            {clashes.length > 0 && (
+                                                <p role="status" className="rounded-xl border-[1.5px] border-ruby bg-white px-3 py-2 text-sm font-medium text-navy">
+                                                    Heads up: you're busy on {clashes.map((day) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {timeZone: "UTC", month: "short", day: "numeric"})).join(" · ")} during this trip.
+                                                </p>
+                                            )}
+                                        </>
                                     );
                                 }}
                             </form.Subscribe>

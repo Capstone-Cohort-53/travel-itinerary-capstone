@@ -20,6 +20,8 @@ export async function loader({request}: Route.LoaderArgs) {
         calendarTrips: tripRanges(trips, "indigo"),
         // the calendar opens on this month until a start date is picked
         calendarMonth: new Date().toISOString().slice(0, 7),
+        // ADDED (busy days): the same public Google client id the navbar uses for sign-in
+        googleClientId: process.env.GOOGLE_CLIENT_ID ?? null,
     };
 }
 
@@ -48,6 +50,7 @@ export default function CreateTrip({loaderData}: Route.ComponentProps) {
             aside={<NextUpCard/>}
             calendarTrips={loaderData.calendarTrips}
             calendarMonth={loaderData.calendarMonth}
+            googleClientId={loaderData.googleClientId}
         />
     );
 }
