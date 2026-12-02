@@ -1,6 +1,13 @@
 # TripsQueen PWA Plan
 
-**Status:** Approved, waiting. We'll start once the team finishes its last few features.
+**Status:** Built on `feature/pwa` (2026-12-02): manifest, crown icons, service worker and offline page. Next up: mobile layout checks and an HTTPS install test.
+
+## What was built
+- `public/manifest.webmanifest`: name, colors, icons, and opens on `/my-trips`.
+- `public/icons/`: the crown on Midnight Navy (192, 512, and a "maskable" 512 that phones can crop into a circle). `apple-touch-icon.png` was replaced with the crown too (it was the old "G" logo).
+- `public/sw.js`: a hand-written service worker. We didn't use `vite-plugin-pwa` because it doesn't fit React Router's server-rendered build. It's "network first": it always asks the server, saves good answers, and uses the saved copy only when offline. Saved pages are cleared on sign-in and sign-out. To ship changes to it, bump `VERSION` at the top.
+- `public/offline.html`: the "You're offline" page, for pages never opened before.
+- `app/root.tsx`: links the manifest, adds theme-color meta tags, and registers the service worker.
 **Decided:** 2026-12-01
 
 ## Goal

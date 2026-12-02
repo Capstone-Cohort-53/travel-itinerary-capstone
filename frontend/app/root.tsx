@@ -6,6 +6,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { useEffect } from "react";
 import { ThemeInit } from "../.flowbite-react/init";
 
 import type { Route } from "./+types/root";
@@ -15,7 +16,10 @@ export const links: Route.LinksFunction = () => [
   // the TripsQueen crown in the browser tab (the PNG for browsers without SVG icons), and on phone home screens
   { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
   // CHANGED: favicon.png (the old crown) is no longer linked, so browsers use favicon.svg, the crown-compass logo
+  // CHANGED: apple-touch-icon.png is now the crown on navy (was the old "G" logo)
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  // ADDED: the app's ID card (name, icons, colors), so phones can install TripsQueen to the home screen
+  { rel: "manifest", href: "/manifest.webmanifest" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
     rel: "preconnect",
@@ -35,6 +39,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* ADDED: paints the phone's status bar Midnight Navy when TripsQueen is installed as an app */}
+        <meta name="theme-color" content="#031136" />
+        <meta name="apple-mobile-web-app-title" content="TripsQueen" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <Meta />
         <Links />
       </head>
@@ -51,6 +59,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // ADDED: start the service worker (public/sw.js), which makes TripsQueen installable
+  // and lets trips people have already opened load again with no signal
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch((error) => console.error("Service worker failed to start", error));
+    }
+  }, []);
+
   return <Outlet />;
 }
 
