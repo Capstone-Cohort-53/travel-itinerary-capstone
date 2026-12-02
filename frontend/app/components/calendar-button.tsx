@@ -32,14 +32,21 @@ export function CalendarButton({tripId, className}: { tripId: string, className:
 
             // the server names the file after the trip, e.g. spring-escape-to-kyoto.ics
             const fileName = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'trip.ics'
-            const url = URL.createObjectURL(new Blob([text], {type: 'text/calendar'}))
-            const link = document.createElement('a')
-            link.href = url
-            link.download = fileName
-            document.body.appendChild(link)
-            link.click()
-            link.remove()
-            setTimeout(() => URL.revokeObjectURL(url), 10_000)
+            // ADDED: iPhone/iPad. A blob "download" only gets the share sheet there. Opening the real .ics address makes Safari
+            // show its "Add to Calendar" sheet (the server sends it inline). iPadOS 13+ reports itself as a Mac, hence the touch check.
+            const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1)
+            if (isApple) {
+                window.location.assign(`/trip-itinerary/${tripId}/calendar.ics`)
+            } else {
+                const url = URL.createObjectURL(new Blob([text], {type: 'text/calendar'}))
+                const link = document.createElement('a')
+                link.href = url
+                link.download = fileName
+                document.body.appendChild(link)
+                link.click()
+                link.remove()
+                setTimeout(() => URL.revokeObjectURL(url), 10_000)
+            }
 
             // say what's in it: the trip, plus how many activities had a time
             const activityCount = (text.match(/BEGIN:VEVENT/g) ?? []).length - 1
