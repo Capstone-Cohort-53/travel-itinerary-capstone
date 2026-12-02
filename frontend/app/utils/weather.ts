@@ -1,3 +1,4 @@
+import type {WeatherIconName} from "~/components/weather-icon";
 import {locateDestination} from "~/utils/locate-destination";
 
 /**
@@ -22,7 +23,7 @@ export type WeatherDay = {
     date: string,          // "2027-03-12"
     high: number,          // °F
     low: number,           // °F
-    emoji: string,
+    icon: WeatherIconName, // CHANGED: a Queen Trips weather icon (was an emoji)
     summary: string,       // "Partly cloudy"
 }
 
@@ -54,16 +55,16 @@ function sameDayLastYear(date: Date): Date {
 }
 
 // WMO weather codes, as Open-Meteo reports them, grouped into a few plain words
-function describe(code: number): { emoji: string, summary: string } {
-    if (code === 0) return {emoji: '☀️', summary: 'Sunny'}
-    if (code <= 2) return {emoji: '🌤️', summary: 'Partly cloudy'}
-    if (code === 3) return {emoji: '☁️', summary: 'Cloudy'}
-    if (code === 45 || code === 48) return {emoji: '🌫️', summary: 'Fog'}
-    if (code >= 51 && code <= 57) return {emoji: '🌦️', summary: 'Drizzle'}
-    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return {emoji: '🌧️', summary: 'Rain'}
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return {emoji: '❄️', summary: 'Snow'}
-    if (code >= 95) return {emoji: '⛈️', summary: 'Storms'}
-    return {emoji: '🌡️', summary: 'Mixed'}
+function describe(code: number): { icon: WeatherIconName, summary: string } {
+    if (code === 0) return {icon: 'sunny', summary: 'Sunny'}
+    if (code <= 2) return {icon: 'partly-cloudy', summary: 'Partly cloudy'}
+    if (code === 3) return {icon: 'cloudy', summary: 'Cloudy'}
+    if (code === 45 || code === 48) return {icon: 'fog', summary: 'Fog'}
+    if (code >= 51 && code <= 57) return {icon: 'rain', summary: 'Drizzle'}
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return {icon: 'rain', summary: 'Rain'}
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return {icon: 'snow', summary: 'Snow'}
+    if (code >= 95) return {icon: 'thunderstorm', summary: 'Storms'}
+    return {icon: 'partly-cloudy', summary: 'Mixed'}
 }
 
 /** The weather for a trip, or why there's none to show. Never throws. */

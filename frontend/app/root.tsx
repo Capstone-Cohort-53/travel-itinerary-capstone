@@ -1,3 +1,4 @@
+import {WeatherSprite} from "~/components/weather-icon";
 import {
   isRouteErrorResponse,
   Links,
@@ -42,6 +43,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body suppressHydrationWarning>
       {/* flowbite-react theme bootstrap; dark mode is off via "dark": false in .flowbite-react/config.json */}
       <ThemeInit />
+      {/* ADDED: the weather icons, once per page; see components/weather-icon.tsx */}
+      <WeatherSprite />
       {children}
       <ScrollRestoration />
       <Scripts />

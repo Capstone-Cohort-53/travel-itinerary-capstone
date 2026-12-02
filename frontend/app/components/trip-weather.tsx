@@ -1,3 +1,4 @@
+import {WeatherIcon} from "~/components/weather-icon";
 import {useEffect, useState} from "react";
 import {findTripWeather, type WeatherResult} from "~/utils/weather";
 import {LoadError} from "~/components/load-error";
@@ -61,7 +62,7 @@ export function TripWeatherCard({destination, startDate, endDate}: { destination
                             <p className="text-xs font-bold uppercase tracking-[0.14em] text-bay">
                                 {new Date(`${day.date}T00:00:00Z`).toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric'})}
                             </p>
-                            <p aria-hidden="true" className="mt-1 text-2xl leading-none">{day.emoji}</p>
+                            <p className="mt-1.5 leading-none"><WeatherIcon name={day.icon} size={34}/></p>
                             <p className="mt-1 text-sm text-bay">{day.summary}</p>
                             <p className="mt-1 font-display text-lg font-extrabold leading-none">
                                 {day.high}°<span className="text-sm font-semibold text-bay"> / {day.low}°</span>
