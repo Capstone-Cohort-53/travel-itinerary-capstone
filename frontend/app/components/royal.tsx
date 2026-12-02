@@ -9,7 +9,7 @@ import {Link} from "react-router";
  * - Parchment: the framed cream page with crowns and gems in the corners
  * - WaxSeal: the gold seal used for a page's one big action ("Decree a new trip")
  * - Crown, Gem: the icons used in corners, headings and dividers
- * - Wordmark: the crown-compass logo and TRIPS ✦ QUEEN in Jost (navbar), or the script signature (footer)
+ * - Wordmark: the crown-compass logo and TRIPS ✦ QUEEN in Jost (navbar), or the script signature with the crown (footer)
  * - class strings for buttons, labels and chips, for use on plain elements:
  *   <button className={goldButton}>, <Link className={outlineButton}>, …
  *
@@ -136,11 +136,12 @@ export function Wordmark({className = ''}: { className?: string }) {
     )
 }
 
-/** The "TripsQueen" signature in Pinyon Script with a gem, for the footer. */
+/** The "TripsQueen" signature in Pinyon Script with the crown-compass logo, for the footer.
+ *  CHANGED: the same crown as the navbar wordmark (was a gem). */
 export function Signature({className = ''}: { className?: string }) {
     return (
         <span className={`inline-flex items-center gap-2 font-script text-[26px] leading-none text-white ${className}`}>
-            <Gem size={20} outline="#ffffff"/>
+            <Crown size={32}/>
             TripsQueen
         </span>
     )
