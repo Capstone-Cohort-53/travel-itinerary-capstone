@@ -4,7 +4,7 @@ import {getSession} from "~/utils/session.server";
 import {GoogleSignInButton} from "~/components/google-sign-in";
 import {RoyalAlbum} from "~/routes/home/royal-album";
 import {RotatingTrip, RotationPauseButton, useRotatingTrip} from "~/routes/home/rotating-trip";
-import {Crown, Gem, Parchment, RoyalPage, WaxSealLink, emphasis, eyebrow, headline} from "~/components/royal";
+import {Crown, Gem, Parchment, RoyalPage, Sparkle, WaxSealLink, emphasis, eyebrow, headline} from "~/components/royal";
 
 
 export function meta({}: Route.MetaArgs) {
@@ -41,7 +41,8 @@ const features = [
         article: "Article III",
         title: "Know who's in",
         text: "RSVPs for every activity, in one place: Going, Maybe or Not going.",
-        icon: <Gem color="gold" size={40}/>,
+        // CHANGED: the gold sparkle from the navbar wordmark (was a gold gem)
+        icon: <Sparkle size={36} className="text-gold"/>,
     },
 ]
 
