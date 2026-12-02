@@ -144,6 +144,14 @@ export function InviteForm() {
                                            onChange={(event) => field.handleChange(event.target.value)}
                                            aria-invalid={error ? true : undefined}
                                            aria-describedby={error ? `${field.name}-error` : undefined}/>
+                                    {/* ADDED: a way back to "never expires". Date inputs can't always be emptied by hand:
+                                        on iPhones just tapping one fills in today, and there's no built-in way to clear it */}
+                                    {field.state.value !== '' && (
+                                        <button type="button" onClick={() => field.handleChange('')}
+                                                className="mt-1 text-xs font-semibold text-gold underline underline-offset-2 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded">
+                                            Clear date (never expires)
+                                        </button>
+                                    )}
                                     {error && <p id={`${field.name}-error`} className={errorOnNavy}>{error}</p>}
                                     {/* says what the date means, so nobody expects it to end at midnight UTC */}
                                     {!error && <p className="mt-1 text-xs text-white/85">Leave blank to never expire. The invite works through the end of the day you pick.</p>}
