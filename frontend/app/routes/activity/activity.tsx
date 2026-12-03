@@ -23,6 +23,11 @@ import {emphasis} from "~/components/royal";
 // ADDED: counts activities per day for the calendar
 import {activityDayCounts} from "~/components/royal-calendar";
 
+// ADDED: the browser tab's title (before, the tab showed the page's web address)
+export function meta({}: Route.MetaArgs) {
+    return [{title: "Add Activity | TripsQueen"}];
+}
+
 
 /**
  * Only the trip's owner may add activities (the API enforces the same rule).

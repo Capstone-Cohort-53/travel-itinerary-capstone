@@ -55,16 +55,33 @@ async function askWikivoyage(params: Record<string, string>): Promise<any> {
     return response.json()
 }
 
-/** Guide pages near a spot, closest first; district pages ("Paris/5th arrondissement") after the city's own page. */
-async function guidePagesNear({lat, lng}: Coordinates): Promise<string[]> {
+// CHANGED: guides for airports and stations list lounges and shops, not things to do in the city
+// (a Phoenix trip got "American Admirals Club" and "Delta Sky Club"), so they're never used
+const TRANSPORT_HUB = /\b(airport|station|terminal)\b/i
+
+/**
+ * Guide pages near a spot, best first:
+ * 1. the page named after the destination's city ("Phoenix" for "Phoenix, AZ", or "Durango (Colorado)")
+ * 2. other nearby pages, closest first
+ * 3. district pages ("Paris/5th arrondissement") last
+ * Airport and station guides are left out.
+ */
+async function guidePagesNear({lat, lng}: Coordinates, destination?: string): Promise<string[]> {
     const body = await askWikivoyage({
         action: 'query', list: 'geosearch', gscoord: `${lat}|${lng}`,
         gsradius: SEARCH_RADIUS_METERS, gslimit: '10',
     })
-    const titles: string[] = (body.query?.geosearch ?? []).map((page: { title: string }) => page.title)
-    const isDistrict = (title: string) => title.includes('/') ? 1 : 0
+    const titles: string[] = (body.query?.geosearch ?? [])
+        .map((page: { title: string }) => page.title)
+        .filter((title: string) => !TRANSPORT_HUB.test(title))
+    // "Phoenix, AZ" → "phoenix"; matches "Phoenix" and "Phoenix (Arizona)", not "Greater Phoenix"
+    const city = destination?.split(',')[0].trim().toLowerCase() ?? ''
+    const rank = (title: string) => {
+        if (city && title.toLowerCase().replace(/\s*\(.*\)$/, '') === city) return 0
+        return title.includes('/') ? 2 : 1
+    }
     // Array.sort is stable, so each group stays closest first
-    return titles.sort((a, b) => isDistrict(a) - isDistrict(b))
+    return titles.sort((a, b) => rank(a) - rank(b))
 }
 
 /** A guide page's wikitext, the source the ideas are read from. */
@@ -246,7 +263,7 @@ async function lookUpIdeas(area: SearchArea): Promise<TripIdeas | null> {
 
     // the closest city page first; if it has hardly any listings (a big city
     // split into districts), the next page over. At most 2 pages, to go easy on Wikivoyage.
-    const titles = (await guidePagesNear(center)).slice(0, 2)
+    const titles = (await guidePagesNear(center, area.destination ?? undefined)).slice(0, 2)
     for (const title of titles) {
         const ideas = readListings(await pageWikitext(title))
         if (ideas.length >= MIN_IDEAS) {

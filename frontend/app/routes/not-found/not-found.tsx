@@ -1,9 +1,15 @@
-import { Link, useLocation } from "react-router";
+import { Link, data, useLocation } from "react-router";
 import type { Route } from "./+types/not-found";
 import { Crown, GemDivider, Parchment, RoyalPage, emphasis, eyebrow, goldButton, headline } from "~/components/royal";
 
 export function meta({}: Route.MetaArgs) {
     return [{ title: "404 - Page Not Found | TripsQueen" }];
+}
+
+// ADDED: answer with a real 404 status (it was 200), so browsers, search engines and
+// link checkers know the page doesn't exist. The page itself looks the same.
+export function loader() {
+    return data(null, { status: 404 });
 }
 
 // inline code on ivory: a soft parchment chip

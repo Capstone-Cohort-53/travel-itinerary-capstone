@@ -21,6 +21,11 @@ import {dangerButton, emphasis} from "~/components/royal";
 // ADDED: counts activities per day for the calendar
 import {activityDayCounts} from "~/components/royal-calendar";
 
+// ADDED: the browser tab's title (before, the tab showed the page's web address)
+export function meta({}: Route.MetaArgs) {
+    return [{title: "Edit Activity | TripsQueen"}];
+}
+
 
 /**
  * Only the trip's owner may edit or delete activities (the API enforces the

@@ -21,6 +21,11 @@ import {StatusMessage} from "~/components/StatusMessage";
 import {googleMapsUrl} from "~/utils/google-maps";
 import {card, chip, Crown, emphasis, eyebrow, Gem, GemDivider, headline, input, outlineButton, Parchment, RoyalPage, WaxSealButton} from "~/components/royal";
 
+// ADDED: the browser tab's title (before, the tab showed the page's web address)
+export function meta({}: Route.MetaArgs) {
+    return [{title: "Activity Details | TripsQueen"}];
+}
+
 
 /**
  * One activity, for anyone on the trip. The organizer sees the Attendance
