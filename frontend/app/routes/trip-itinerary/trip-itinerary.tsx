@@ -17,6 +17,8 @@ import {QuickFactsCard} from "~/components/quick-facts";
 import {LoadError} from "~/components/load-error";
 import {CalendarButton} from "~/components/calendar-button";
 import {TripSnapshotButton} from "~/components/trip-snapshot-button";
+// ADDED: "Add TripsQueen to your phone" banner (PWA install)
+import {InstallBanner} from "~/components/install-banner";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
@@ -178,6 +180,7 @@ export default function TripItinerary(props: Route.ComponentProps) {
 
     return (
         <RoyalPage>
+            <InstallBanner/>
             <Parchment>
                 {/* header: back link, title and the trip's details, with the actions on the right */}
                 <div className="flex flex-wrap items-end justify-between gap-4">

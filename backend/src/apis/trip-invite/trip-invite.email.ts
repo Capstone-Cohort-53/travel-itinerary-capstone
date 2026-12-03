@@ -155,6 +155,11 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
                 RSVP, see the itinerary and let ${e(organizerName)} know who you're bringing.${expiresLine ? `<br>${expiresLine}` : ''}
               </p>
 
+              <!-- ADDED (PWA): tip to add TripsQueen to the home screen; the trip pages show the install banner -->
+              <p style="margin:18px 0 0;padding:12px 16px;background:${PARCHMENT};border-radius:12px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:${NAVY};">
+                &#128241; <strong>Tip:</strong> after you accept, add ${SITE_NAME} to your phone's home screen to keep your trip one tap away, even with no signal.
+              </p>
+
               <!-- fallback link, for apps that hide the button -->
               <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${PARCHMENT};font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:${BAY};">
                 Button not working? Copy this link into your browser:<br>
@@ -193,6 +198,8 @@ export function buildInviteEmail (details: InviteEmailDetails): { subject: strin
         '',
         `Answer the summons (RSVP and see the itinerary): ${inviteLink}`,
         ...(expiresLine ? [expiresLine] : []),
+        '',
+        `Tip: after you accept, add ${SITE_NAME} to your phone's home screen to keep your trip one tap away, even with no signal.`,
         '',
         `Sent by ${SITE_NAME} (${SITE_LABEL}). You're receiving this because ${organizerName} invited you to a trip.`,
         'Not expecting it? You can safely ignore this email.',
