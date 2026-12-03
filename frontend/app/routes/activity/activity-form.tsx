@@ -1,4 +1,4 @@
-import {useState, type ChangeEvent, type ReactNode} from "react";
+import {useRef, useState, type ChangeEvent, type ReactNode} from "react";
 import {Link, useFetcher} from "react-router";
 import {useForm, type AnyFieldApi} from "@tanstack/react-form";
 import {ActivityFormSchema, type ActivityForm} from "~/utils/models/activity.model";
@@ -234,6 +234,9 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
      * its map pin, plus the description when that's still empty. Without a pin,
      * the address is looked up on save, as when it's typed by hand.
      */
+    // ADDED: the description the last picked idea filled in, so picking another idea can replace it
+    const ideaDescription = useRef<string | null>(null)
+
     function pickIdea(idea: TripIdea) {
         // the guide's address is just the street part; the destination stands in for City, State
         const parts = {street: idea.address, cityState: trip.destination?.trim() ?? '', zip: ''}
@@ -243,8 +246,14 @@ export function ActivityFormPage({trip, defaultValues, eyebrowText, heading, int
         form.setFieldValue('address', joinAddress(parts))
         form.setFieldValue('lat', idea.lat === null ? '' : String(idea.lat))
         form.setFieldValue('lng', idea.lng === null ? '' : String(idea.lng))
-        if (!form.getFieldValue('description').trim()) {
-            form.setFieldValue('description', shortDescription(idea.description))
+        // CHANGED: fill the description when it's empty OR still the one the previous idea filled in
+        // (before, picking an idea with no description kept the previous idea's text).
+        // A description the organizer typed or edited is never replaced.
+        const current = form.getFieldValue('description').trim()
+        if (!current || current === ideaDescription.current) {
+            const next = shortDescription(idea.description)
+            form.setFieldValue('description', next)
+            ideaDescription.current = next.trim()
         }
     }
 

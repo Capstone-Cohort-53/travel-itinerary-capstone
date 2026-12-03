@@ -5,6 +5,11 @@ import {endSession, requireSignedInUser} from "~/utils/session.server";
 import {getProfileByProfileId} from "~/utils/models/profile.model";
 import {GemDivider, Parchment, RoyalPage, card, emphasis, eyebrow, headline, outlineButton} from "~/components/royal";
 
+// ADDED: the browser tab's title (before, the tab showed the page's web address)
+export function meta({}: Route.MetaArgs) {
+    return [{title: "Traveler Profile | TripsQueen"}];
+}
+
 // a read-only view of someone else's profile, e.g. a fellow traveler on a trip
 export async function loader({request, params}: Route.LoaderArgs) {
     const user = await requireSignedInUser(request);
