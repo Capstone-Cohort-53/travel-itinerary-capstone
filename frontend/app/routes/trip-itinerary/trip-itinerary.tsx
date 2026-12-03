@@ -196,8 +196,10 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         )}
                     </div>
 
-                    {/* phones: the buttons stacked full width (Edit trip and Add activity for the organizer only); wider screens: side by side on the right */}
-                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+                    {/* phones: the buttons stacked full width (Edit trip and Add activity for the organizer only); wider screens: side by side on the right.
+                        CHANGED: sm:items-start keeps every button its own height; before, the "Add to my calendar" message
+                        made the row taller and stretched "+ Add activity" into a big gold circle */}
+                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-start">
                         {isOwner && (
                             <Link to={`/trip-itinerary/${trip.id}/edit`} className={outlineButton}>
                                 Edit trip
