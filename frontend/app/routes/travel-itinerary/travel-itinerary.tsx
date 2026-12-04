@@ -24,6 +24,8 @@ import {Crown, Gem, Parchment, RoyalPage, eyebrow, emphasis, headline, outlineBu
 import {getAttendance} from "~/utils/attendance";
 import {AttendanceTileDetails} from "~/components/attendance-tile-details";
 import {LoadError} from "~/components/load-error";
+// ADDED: "Add TripsQueen to your phone" banner (PWA install)
+import {InstallBanner} from "~/components/install-banner";
 // roster table in the Royal Decree look: white rows, small Blue Bay capitals
 // over a navy rule for the header, rows split by a thin parchment line (no stripes)
 const royalTableTheme = createTheme({
@@ -200,6 +202,7 @@ const {trip, travelers, travelersFailed, myMember, isOwner} = props.loaderData
 
     return (
         <RoyalPage>
+        <InstallBanner/>
         <Parchment>
             {/* header: titles on the left, a button back to the trip's activities on the right.
                 phones: the button sits under the titles at full width */}

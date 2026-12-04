@@ -10,6 +10,10 @@ import {AcceptInviteForm} from "~/routes/accept-invitation/accept-invite-form";
 import {InviteStatusBadge} from "~/routes/travel-itinerary/traveler-row";
 import {Crown, GemDivider, Parchment, RoyalPage, emphasis, goldButton, headline} from "~/components/royal";
 
+// ADDED: the browser tab's title (before, the tab showed the page's web address)
+export function meta({}: Route.MetaArgs) {
+    return [{title: "Accept Invitation | TripsQueen"}];
+}
 
 // public page: the invitee usually has no account yet, so no requireSignedInUser.
 // the secret token in the URL identifies the invitation instead.

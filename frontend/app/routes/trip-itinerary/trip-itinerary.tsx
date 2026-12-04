@@ -17,6 +17,8 @@ import {QuickFactsCard} from "~/components/quick-facts";
 import {LoadError} from "~/components/load-error";
 import {CalendarButton} from "~/components/calendar-button";
 import {TripSnapshotButton} from "~/components/trip-snapshot-button";
+// ADDED: "Add TripsQueen to your phone" banner (PWA install)
+import {InstallBanner} from "~/components/install-banner";
 
 export function meta({}: Route.MetaArgs) {
     return [{title: "Trip Itinerary | TripsQueen"}];
@@ -178,6 +180,7 @@ export default function TripItinerary(props: Route.ComponentProps) {
 
     return (
         <RoyalPage>
+            <InstallBanner/>
             <Parchment>
                 {/* header: back link, title and the trip's details, with the actions on the right */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
@@ -196,8 +199,10 @@ export default function TripItinerary(props: Route.ComponentProps) {
                         )}
                     </div>
 
-                    {/* phones: the buttons stacked full width (Edit trip and Add activity for the organizer only); wider screens: side by side on the right */}
-                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+                    {/* phones: the buttons stacked full width (Edit trip and Add activity for the organizer only); wider screens: side by side on the right.
+                        CHANGED: sm:items-start keeps every button its own height; before, the "Add to my calendar" message
+                        made the row taller and stretched "+ Add activity" into a big gold circle */}
+                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-start">
                         {isOwner && (
                             <Link to={`/trip-itinerary/${trip.id}/edit`} className={outlineButton}>
                                 Edit trip
