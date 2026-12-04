@@ -34,8 +34,9 @@ export async function loader({request, params}: Route.LoaderArgs) {
     return new Response(calendar, {
         headers: {
             'Content-Type': 'text/calendar; charset=utf-8',
-            // "attachment" makes the browser download it; phones then offer to add it to the calendar app
-            'Content-Disposition': `attachment; filename="${calendarFileName(tripResult.trip.title)}"`,
+            // CHANGED: "inline" (was "attachment"). Desktop browsers still save the file, but iPhone Safari opens its
+            // "Add to Calendar" sheet instead of the generic download share sheet
+            'Content-Disposition': `inline; filename="${calendarFileName(tripResult.trip.title)}"`,
             'Cache-Control': 'no-store',
         },
     });

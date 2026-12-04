@@ -32,16 +32,28 @@ export function CalendarButton({tripId, className}: { tripId: string, className:
 
             // the server names the file after the trip, e.g. spring-escape-to-kyoto.ics
             const fileName = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'trip.ics'
-            const url = URL.createObjectURL(new Blob([text], {type: 'text/calendar'}))
-            const link = document.createElement('a')
-            link.href = url
-            link.download = fileName
-            document.body.appendChild(link)
-            link.click()
-            link.remove()
-            setTimeout(() => URL.revokeObjectURL(url), 10_000)
-            // CHANGED: no "Downloaded ….ics with the trip dates and N activities" box after a download any more;
-            // the browser's own download shows it worked. Only a failure is reported below the button.
+            // ADDED: iPhone/iPad. A blob "download" only gets the share sheet there. Opening the file itself (not a download)
+            // makes Safari show its "Add to Calendar" sheet. We open the copy we already fetched (a blob: address) because
+            // the real .ics address gets asked for again without the sign-in cookie (it is SameSite=Strict) and lands on sign-in.
+            // iPadOS 13+ reports itself as a Mac, hence the touch check.
+            const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1)
+            if (isApple) {
+                const url = URL.createObjectURL(new Blob([text], {type: 'text/calendar'}))
+                window.location.assign(url)
+                setTimeout(() => URL.revokeObjectURL(url), 60_000)
+            } else {
+                const url = URL.createObjectURL(new Blob([text], {type: 'text/calendar'}))
+                const link = document.createElement('a')
+                link.href = url
+                link.download = fileName
+                document.body.appendChild(link)
+                link.click()
+                link.remove()
+                setTimeout(() => URL.revokeObjectURL(url), 10_000)
+            }
+
+            // CHANGED (teammate): no "Downloaded ….ics with the trip dates and N activities" box after a download any more;
+            // the browser's own download (or the iPhone calendar sheet) shows it worked. Only a failure is reported below the button.
         } catch {
             setResult({success: false, status: {status: 0, data: null, message: "Couldn't reach the site to make the calendar file. Check your connection and try again."}})
         } finally {
