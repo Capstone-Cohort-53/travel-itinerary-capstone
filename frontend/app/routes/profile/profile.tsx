@@ -168,16 +168,13 @@ function ProfileHero({profile}: { profile: Profile }) {
                 </a>
             </div>
 
-            {/* photo in a gold frame, set on a larger square parchment backing with a thin ruby border,
-                and a crown on top.
-                pt-[38px]: the crown is 35px tall, so it rests on the ruby border instead of overlapping the backing.
-                md:-translate-y-6: on wide screens, lift the photo a little toward the "Welcome back" name */}
-            <div className="relative mx-auto w-fit pt-[38px] md:-translate-y-6">
+            {/* photo in a gold frame with a crown on top.
+                pt-[38px]: the crown is 35px tall, and the navy outline sits 3.5px above the photo,
+                so the crown rests on the frame instead of the frame's lines running through it */}
+            <div className="relative mx-auto w-fit pt-[38px]">
                 <Crown size={40} className="absolute left-1/2 top-0 z-10 -translate-x-1/2"/>
-                <div className="rounded-3xl border-2 border-ruby bg-parchment p-3 sm:p-4">
-                    <img src={profile.image} alt={`${profile.name}'s profile photo`}
-                         className="h-40 w-40 rounded-2xl border-4 border-gold bg-parchment object-cover sm:h-48 sm:w-48"/>
-                </div>
+                <img src={profile.image} alt={`${profile.name}'s profile photo`}
+                     className="h-40 w-40 rounded-2xl border-4 border-gold bg-parchment object-cover outline outline-[1.5px] outline-offset-2 outline-navy sm:h-48 sm:w-48"/>
             </div>
         </section>
     );
