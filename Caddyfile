@@ -1,3 +1,9 @@
+# Send the bare domain (tripsqueen.com) to www so both addresses work.
+# Caddy also gets its own HTTPS certificate for the bare domain this way.
+tripsqueen.com {
+	redir https://www.tripsqueen.com{uri} permanent
+}
+
 # DOMAIN comes from project.env (e.g. DOMAIN=mytrip.example.com).
 # If DOMAIN is not set, Caddy falls back to ":80" (plain HTTP, no certificate).
 {$DOMAIN::80} {
